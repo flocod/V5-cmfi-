@@ -1,0 +1,128 @@
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-LightItalic.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-LightItalic.woff") format("woff");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-Medium.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-Light.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-Light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-Regular.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-Regular.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-MediumItalic.woff2")
+      format("woff2"),
+    url("/webfonts/degular/DegularDisplay-MediumItalic.woff") format("woff");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-RegularItalic.woff2")
+      format("woff2"),
+    url("/webfonts/degular/DegularDisplay-RegularItalic.woff") format("woff");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-Thin.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-Thin.woff") format("woff");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-SemiBoldItalic.woff2")
+      format("woff2"),
+    url("/webfonts/degular/DegularDisplay-SemiBoldItalic.woff") format("woff");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-SemiBold.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-SemiBold.woff") format("woff");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-Black.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-Black.woff") format("woff");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-ThinItalic.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-ThinItalic.woff") format("woff");
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-BlackItalic.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-BlackItalic.woff") format("woff");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-BoldItalic.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-BoldItalic.woff") format("woff");
+  font-weight: bold;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Degular Display";
+  src: url("/webfonts/degular/DegularDisplay-Bold.woff2") format("woff2"),
+    url("/webfonts/degular/DegularDisplay-Bold.woff") format("woff");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}

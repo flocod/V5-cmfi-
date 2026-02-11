@@ -1,15 +1,63 @@
+import { ThemeManager } from "@/app/components/ThemeManager";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./styles/all.min.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+import localFont from "next/font/local";
+
+const degularDisplay = localFont({
+  src: [
+    { path: "../public/webfonts/degular/DegularDisplay-Thin.woff2", weight: "100", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-ThinItalic.woff2", weight: "100", style: "italic" },
+
+    { path: "../public/webfonts/degular/DegularDisplay-Light.woff2", weight: "300", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-LightItalic.woff2", weight: "300", style: "italic" },
+
+    { path: "../public/webfonts/degular/DegularDisplay-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-RegularItalic.woff2", weight: "400", style: "italic" },
+
+    { path: "../public/webfonts/degular/DegularDisplay-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-MediumItalic.woff2", weight: "500", style: "italic" },
+
+    { path: "../public/webfonts/degular/DegularDisplay-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-SemiBoldItalic.woff2", weight: "600", style: "italic" },
+
+    { path: "../public/webfonts/degular/DegularDisplay-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-BoldItalic.woff2", weight: "700", style: "italic" },
+
+    { path: "../public/webfonts/degular/DegularDisplay-Black.woff2", weight: "900", style: "normal" },
+    { path: "../public/webfonts/degular/DegularDisplay-BlackItalic.woff2", weight: "900", style: "italic" },
+  ],
+  variable: "--degular-display",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+
+const georgia = localFont({
+  src: [
+    {
+      path: '../public/webfonts/georgia/georgia.woff',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../public/webfonts/georgia/georgiai.woff',
+      weight: '400',
+      style: 'italic',
+    },
+    {
+      path: '../public/webfonts/georgia/georgiab.woff',
+      weight: '700',
+      style: 'normal',
+    },
+    {
+      path: '../public/webfonts/georgia/georgiaz.woff',
+      weight: '700',
+      style: 'italic',
+    },
+  ],
+  variable: '--font-georgia',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -25,10 +73,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${degularDisplay.variable} ${georgia.variable} antialiased`}
       >
-        {children}
+        <ThemeManager>
+          {children}
+        </ThemeManager>
       </body>
     </html>
   );
 }
+
+
