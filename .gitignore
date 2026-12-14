@@ -51,3 +51,4 @@ next-env.d.ts
 # exemples de configuration (sans secrets)
 !.env.example
 !.env.migration.example
+.gstack/

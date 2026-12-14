@@ -23,6 +23,15 @@ export function ThemeManager({ children }: ThemeManagerProps) {
       root.classList.remove("light", "dark");
       root.classList.add(resolved);
       root.style.colorScheme = resolved;
+
+      // Couleur de l'en-tête du navigateur (barre d'adresse / barre d'état)
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("name", "theme-color");
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute("content", resolved === "dark" ? "#0a0a0a" : "#ffffff");
     };
 
     apply();
