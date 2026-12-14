@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { StandardCard } from '@/app/components/blog/Cards';
+import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { getPosts, getTagBySlug, postToNewsItem } from '@/lib/ghost';
 
 interface Props {
@@ -47,6 +48,10 @@ export default async function RubriquePage({ params, searchParams }: Props) {
             <main className="grow">
                 <section className="bg-brand-blue text-white py-10 mb-8">
                     <div className="container mx-auto px-4">
+                        <Breadcrumb
+                            tone="onDark"
+                            items={[{ label: 'Accueil', href: '/' }, { label: tag.name }]}
+                        />
                         <p className="text-xs uppercase tracking-widest text-blue-200 font-bold mb-2">Rubrique</p>
                         <h1 className="text-3xl md:text-5xl font-degular font-bold">{tag.name}</h1>
                         {tag.description && <p className="text-blue-100 mt-2 max-w-2xl">{tag.description}</p>}

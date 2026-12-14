@@ -5,6 +5,7 @@ import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { StandardCard } from '@/app/components/blog/Cards';
 import { SectionHeader } from '@/app/components/blog/SectionHeader';
+import { Breadcrumb } from '@/app/components/Breadcrumb';
 import {
     absoluteImage,
     absolutizeHtml,
@@ -52,15 +53,13 @@ export default async function ArticlePage({ params }: Props) {
             <Header />
             <main className="grow">
                 <article className="container mx-auto px-4 py-8 md:py-12 max-w-4xl">
-                    <nav className="text-xs uppercase font-bold tracking-wide text-gray-400 mb-4 flex flex-wrap gap-2 items-center">
-                        <a href="/" className="hover:text-brand-blue">La une</a>
-                        {tag && (
-                            <>
-                                <span>/</span>
-                                <a href={`/rubrique/${tag.slug}`} className="text-brand-blue hover:text-accent">{tag.name}</a>
-                            </>
-                        )}
-                    </nav>
+                    <Breadcrumb
+                        items={[
+                            { label: 'Accueil', href: '/' },
+                            ...(tag ? [{ label: tag.name, href: `/rubrique/${tag.slug}` }] : []),
+                            { label: post.title },
+                        ]}
+                    />
 
                     <h1 className="text-3xl md:text-5xl font-degular font-bold leading-tight text-gray-900 mb-4">
                         {post.title}

@@ -18,8 +18,10 @@ export const Header: React.FC = () => {
             <div className=" mx-auto  pl-10 max-[1024px]:px-4 h-13 flex items-center justify-between">
                 <div className='flex justify-between gap-15'>
 
-                    {/* Logo */}
-                    <div>   <LogoName className='w-[10em] ' /></div>
+                    {/* Logo (cliquable : retour à l'accueil) */}
+                    <a href="/" aria-label="CMFI Douala — Retour à l'accueil" className="inline-flex items-center">
+                        <LogoName className='w-[10em] ' />
+                    </a>
                     {/* Desktop Menu */}
                     <nav className=" max-[1100px]:hidden  font-medium flex items-center uppercase space-x-8 text-md degular tracking-wide text-gray-700 ">
                         <a href="/" className="text-brand-blue hover:text-accent">La une</a>

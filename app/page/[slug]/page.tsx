@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
+import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { absolutizeHtml, getPageBySlug, stripHtml } from '@/lib/ghost';
 
 interface Props {
@@ -29,6 +30,7 @@ export default async function GhostPage({ params }: Props) {
             <Header />
             <main className="grow">
                 <article className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
+                    <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: page.title }]} />
                     <h1 className="text-3xl md:text-5xl font-degular font-bold leading-tight text-gray-900 mb-8">
                         {page.title}
                     </h1>
