@@ -75,17 +75,17 @@ export const THEMES: MenuItem[] = [
     { label: "Audio-Visuel" },
 
     { label: "À PROPOS (WHO WE ARE)", isHeader: true },
-    { label: "Notre Vision" },      // Our Vision
-    { label: "Notre But" },         // Our Goal
-    { label: "Notre Mission" },     // Our Mission
-    { label: "Notre Ministère" },   // Our Ministry
-    { label: "Notre Histoire" },    // Our History
-    { label: "Le Fondateur (ZTF)" },// Founder
+    { label: "Notre Vision", href: "/page/notre-vision" },      // Our Vision
+    { label: "Notre But", href: "/page/notre-but" },         // Our Goal
+    { label: "Notre Mission", href: "/page/notre-mission" },     // Our Mission
+    { label: "Notre Ministère", href: "/page/notre-ministere" },   // Our Ministry
+    { label: "Notre Histoire", href: "/page/notre-histoire" },    // Our History
+    { label: "Le Fondateur (ZTF)", href: "/page/le-fondateur" },// Founder
 
     { label: "EXPLORER", isHeader: true },
     { label: "Nations" },
     { label: "Événements (PFC)" },
-    { label: "Contact" },
+    { label: "Contact", href: "/page/nous-ecrire" },
 
 ];
 
