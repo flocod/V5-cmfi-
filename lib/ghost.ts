@@ -194,8 +194,8 @@ export function absolutizeHtml(html: string | null | undefined): string {
     );
 }
 
-const FALLBACK_IMAGE = (seed: string) =>
-    `https://picsum.photos/seed/${encodeURIComponent(seed)}/600/400`;
+/** Visuel de marque utilisé quand un article/tag n'a pas d'image dans Ghost. */
+const FALLBACK_IMAGE = (_seed: string) => '/placeholder.svg';
 
 export function stripHtml(value: string | null | undefined): string {
     return (value ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();

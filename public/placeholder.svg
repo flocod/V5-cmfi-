@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#0154a1"/>
+  <g fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="600" y="390" font-size="92" font-weight="bold" letter-spacing="6">CMFI DOUALA</text>
+    <text x="600" y="458" font-size="32" opacity="0.85">La Province Spirituelle de Douala</text>
+  </g>
+  <rect x="520" y="498" width="160" height="6" fill="#d6202b"/>
+</svg>
