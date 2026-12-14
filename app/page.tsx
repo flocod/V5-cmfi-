@@ -60,26 +60,46 @@ export default async function App() {
     ? {
         title: heroPost.title,
         description: stripHtml(heroPost.custom_excerpt || heroPost.excerpt),
-        image: absoluteImage(heroPost.feature_image) || HERO_DATA.image,
+        image: absoluteImage(heroPost.feature_image) || '/logo.svg',
         tag: 'À LA UNE',
         href: `/article/${heroPost.slug}`,
       }
     : { ...HERO_DATA, href: '#' };
 
-  const tickerItems = latest.length ? latest.slice(0, 5).map(postToTickerItem) : TICKER_DATA;
-  const selection = selectionPosts.length ? selectionPosts.map(postToNewsItem) : SELECTION_DATA;
-  const videos = videoPosts.length ? videoPosts.map(postToVideoItem) : VIDEO_DATA;
-  const youth = youthPosts.length ? youthPosts.map(postToNewsItem) : YOUTH_MINISTRY_DATA;
-  const testimonials = testimonialPosts.length ? testimonialPosts.map(postToNewsItem) : TESTIMONIALS_DATA;
-  const health = healthPosts.length ? healthPosts.map(postToNewsItem) : HEALTH_DATA;
+  // Ghost joignable ? Si oui, on n'affiche JAMAIS le contenu de démo : les sections
+  // sans article tagué sont masquées. Le repli démo ne sert que si l'API est injoignable.
+  const ghostOnline = latest.length > 0;
+
+  const tickerItems = ghostOnline ? latest.slice(0, 5).map(postToTickerItem) : TICKER_DATA;
+  const selection = selectionPosts.length
+    ? selectionPosts.map(postToNewsItem)
+    : ghostOnline
+      ? latest.slice(0, 3).map(postToNewsItem)
+      : SELECTION_DATA;
+  const videos = videoPosts.length ? videoPosts.map(postToVideoItem) : ghostOnline ? [] : VIDEO_DATA;
+  const youth = youthPosts.length ? youthPosts.map(postToNewsItem) : ghostOnline ? [] : YOUTH_MINISTRY_DATA;
+  const testimonials = testimonialPosts.length
+    ? testimonialPosts.map(postToNewsItem)
+    : ghostOnline
+      ? []
+      : TESTIMONIALS_DATA;
+  const health = healthPosts.length ? healthPosts.map(postToNewsItem) : ghostOnline ? [] : HEALTH_DATA;
 
   const publicTags = tags.filter((t) => !EXCLUDED_TAG_SLUGS.has(t.slug));
   const compilationTags = publicTags
     .filter((t) => (t.count?.posts ?? 0) >= 2)
     .sort((a, b) => (b.count?.posts ?? 0) - (a.count?.posts ?? 0))
     .slice(0, 3);
-  const compilations = compilationTags.length ? compilationTags.map(tagToCompilationItem) : COMPILATIONS_DATA;
-  const departments = publicTags.length ? publicTags.map((t) => t.name).slice(0, 10) : DEPARTMENTS;
+  const compilations = compilationTags.length
+    ? compilationTags.map(tagToCompilationItem)
+    : ghostOnline
+      ? []
+      : COMPILATIONS_DATA;
+  const departments = publicTags.length
+    ? publicTags.map((t) => t.name).slice(0, 10)
+    : ghostOnline
+      ? []
+      : DEPARTMENTS;
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -103,16 +123,18 @@ export default async function App() {
         </section>
 
         {/* A Voir (Videos) */}
-        <section className="bg-gray-50 py-8 md:py-12">
-          <div className="container mx-auto px-4">
-            <SectionHeader title="À voir" href="/rubrique/videos" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {videos.map((item) => (
-                <VideoCard key={item.id} item={item} />
-              ))}
+        {videos.length > 0 && (
+          <section className="bg-gray-50 py-8 md:py-12">
+            <div className="container mx-auto px-4">
+              <SectionHeader title="À voir" href="/rubrique/videos" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {videos.map((item) => (
+                  <VideoCard key={item.id} item={item} />
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Ministère des Jeunes */}
         <section className="container mx-auto px-4 py-8 md:py-12">
@@ -123,41 +145,49 @@ export default async function App() {
             ))}
           </div>
 
-          <div id="departements" className="bg-blue-50 p-6 rounded-lg mt-8">
-            <h3 className="text-sm uppercase text-gray-500 font-semibold mb-4">Plus d&apos;actualité par département</h3>
-            <DepartmentPills departments={departments} />
-          </div>
+          {departments.length > 0 && (
+            <div id="departements" className="bg-blue-50 p-6 rounded-lg mt-8">
+              <h3 className="text-sm uppercase text-gray-500 font-semibold mb-4">Plus d&apos;actualité par département</h3>
+              <DepartmentPills departments={departments} />
+            </div>
+          )}
         </section>
 
         {/* Nos Compilations */}
-        <section id="compilations" className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Nos Compilations" href="#" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {compilations.map((item) => (
-              <OverlayCard key={item.id} item={item} type="compilation" />
-            ))}
-          </div>
-        </section>
+        {compilations.length > 0 && (
+          <section id="compilations" className="container mx-auto px-4 py-8 md:py-12">
+            <SectionHeader title="Nos Compilations" href="#" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {compilations.map((item) => (
+                <OverlayCard key={item.id} item={item} type="compilation" />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Nos Témoignages */}
-        <section className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Nos témoignages" href="/rubrique/temoignages" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonials.map((item) => (
-              <OverlayCard key={item.id} item={item} type="testimonial" />
-            ))}
-          </div>
-        </section>
+        {testimonials.length > 0 && (
+          <section className="container mx-auto px-4 py-8 md:py-12">
+            <SectionHeader title="Nos témoignages" href="/rubrique/temoignages" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {testimonials.map((item) => (
+                <OverlayCard key={item.id} item={item} type="testimonial" />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Santé */}
-        <section className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Santé" href="/rubrique/sante" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {health.map((item) => (
-              <StandardCard key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
+        {health.length > 0 && (
+          <section className="container mx-auto px-4 py-8 md:py-12">
+            <SectionHeader title="Santé" href="/rubrique/sante" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {health.map((item) => (
+                <StandardCard key={item.id} item={item} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Urgent Footer Grid */}
         <section className="container mx-auto px-4 py-8 mb-8">
