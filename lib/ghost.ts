@@ -203,9 +203,17 @@ export function absoluteImage(url: string | null | undefined): string {
 /** Réécrit les URL relatives d'images dans le HTML Ghost vers leur URL absolue. */
 export function absolutizeHtml(html: string | null | undefined): string {
     if (!html) return '';
-    return html.replace(
+    const withImages = html.replace(
         /((?:src|href)=")(\/(?:content\/images|images)\/[^"]*)(")/g,
         (_m, pre: string, path: string, post: string) => `${pre}${GHOST_URL}${path}${post}`,
+    );
+    // Ghost enregistre les liens internes avec l'URL absolue du CMS (ex. https://cms…/page/x) :
+    // on les ramène en chemin relatif pour qu'ils pointent sur le site public (la langue
+    // est ajoutée par la redirection i18n).
+    const escapedHost = GHOST_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return withImages.replace(
+        new RegExp(`(href=")${escapedHost}/(?!content/)([^"]*)(")`, 'g'),
+        (_m, pre: string, rest: string, post: string) => `${pre}/${rest}${post}`,
     );
 }
 
