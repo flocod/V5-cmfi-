@@ -14,26 +14,89 @@ import {
   COMPILATIONS_DATA,
   TESTIMONIALS_DATA,
   HEALTH_DATA,
-  URGENT_DATA
+  URGENT_DATA,
+  HERO_DATA,
+  TICKER_DATA,
 } from '@/lib/constants';
+import {
+  GhostPost,
+  GhostTag,
+  absoluteImage,
+  getFeaturedPost,
+  getPosts,
+  getTags,
+  postToNewsItem,
+  postToTickerItem,
+  postToVideoItem,
+  stripHtml,
+  tagToCompilationItem,
+} from '@/lib/ghost';
 
-export default function App() {
+/** Requête Ghost avec repli sur le contenu de démonstration du repo. */
+async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch {
+    return fallback;
+  }
+}
+
+const EXCLUDED_TAG_SLUGS = new Set(['videos', 'selection', 'en-continue', 'sante', 'temoignages', 'mouvementdesjeunes']);
+
+export default async function App() {
+  const [heroPost, latest, selectionPosts, videoPosts, youthPosts, testimonialPosts, healthPosts, tags] =
+    await Promise.all([
+      safe<GhostPost | null>(() => getFeaturedPost(), null),
+      safe<GhostPost[]>(() => getPosts({ limit: 6 }).then((r) => r.posts), []),
+      safe<GhostPost[]>(() => getPosts({ limit: 3, filter: 'tag:selection' }).then((r) => r.posts), []),
+      safe<GhostPost[]>(() => getPosts({ limit: 3, filter: 'tag:videos' }).then((r) => r.posts), []),
+      safe<GhostPost[]>(() => getPosts({ limit: 3, filter: 'tag:mouvementdesjeunes' }).then((r) => r.posts), []),
+      safe<GhostPost[]>(() => getPosts({ limit: 3, filter: 'tag:temoignages' }).then((r) => r.posts), []),
+      safe<GhostPost[]>(() => getPosts({ limit: 3, filter: 'tag:sante' }).then((r) => r.posts), []),
+      safe<GhostTag[]>(() => getTags(30), []),
+    ]);
+
+  const hero = heroPost
+    ? {
+        title: heroPost.title,
+        description: stripHtml(heroPost.custom_excerpt || heroPost.excerpt),
+        image: absoluteImage(heroPost.feature_image) || HERO_DATA.image,
+        tag: 'À LA UNE',
+        href: `/article/${heroPost.slug}`,
+      }
+    : { ...HERO_DATA, href: '#' };
+
+  const tickerItems = latest.length ? latest.slice(0, 5).map(postToTickerItem) : TICKER_DATA;
+  const selection = selectionPosts.length ? selectionPosts.map(postToNewsItem) : SELECTION_DATA;
+  const videos = videoPosts.length ? videoPosts.map(postToVideoItem) : VIDEO_DATA;
+  const youth = youthPosts.length ? youthPosts.map(postToNewsItem) : YOUTH_MINISTRY_DATA;
+  const testimonials = testimonialPosts.length ? testimonialPosts.map(postToNewsItem) : TESTIMONIALS_DATA;
+  const health = healthPosts.length ? healthPosts.map(postToNewsItem) : HEALTH_DATA;
+
+  const publicTags = tags.filter((t) => !EXCLUDED_TAG_SLUGS.has(t.slug));
+  const compilationTags = publicTags
+    .filter((t) => (t.count?.posts ?? 0) >= 2)
+    .sort((a, b) => (b.count?.posts ?? 0) - (a.count?.posts ?? 0))
+    .slice(0, 3);
+  const compilations = compilationTags.length ? compilationTags.map(tagToCompilationItem) : COMPILATIONS_DATA;
+  const departments = publicTags.length ? publicTags.map((t) => t.name).slice(0, 10) : DEPARTMENTS;
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Header />
 
       <main className="grow">
         {/* Hero Section */}
-        <Hero />
+        <Hero {...hero} />
 
         {/* Ticker */}
-        <BreakingNews />
+        <BreakingNews items={tickerItems} />
 
         {/* Notre Selection */}
         <section className="container mx-auto px-4 py-8 md:py-12">
           <h2 className="text-3xl font-serif font-bold mb-6 text-gray-900">Notre Selection</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            {SELECTION_DATA.map((item) => (
+            {selection.map((item) => (
               <StandardCard key={item.id} item={item} />
             ))}
           </div>
@@ -42,9 +105,9 @@ export default function App() {
         {/* A Voir (Videos) */}
         <section className="bg-gray-50 py-8 md:py-12">
           <div className="container mx-auto px-4">
-            <SectionHeader title="À voir" href="#" />
+            <SectionHeader title="À voir" href="/rubrique/videos" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {VIDEO_DATA.map((item) => (
+              {videos.map((item) => (
                 <VideoCard key={item.id} item={item} />
               ))}
             </div>
@@ -53,24 +116,24 @@ export default function App() {
 
         {/* Ministère des Jeunes */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Ministère des jeunes" href="#" />
+          <SectionHeader title="Ministère des jeunes" href="/rubrique/mouvementdesjeunes" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {YOUTH_MINISTRY_DATA.map((item) => (
+            {youth.map((item) => (
               <StandardCard key={item.id} item={item} />
             ))}
           </div>
 
-          <div className="bg-blue-50 p-6 rounded-lg mt-8">
+          <div id="departements" className="bg-blue-50 p-6 rounded-lg mt-8">
             <h3 className="text-sm uppercase text-gray-500 font-semibold mb-4">Plus d&apos;actualité par département</h3>
-            <DepartmentPills departments={DEPARTMENTS} />
+            <DepartmentPills departments={departments} />
           </div>
         </section>
 
         {/* Nos Compilations */}
-        <section className="container mx-auto px-4 py-8 md:py-12">
+        <section id="compilations" className="container mx-auto px-4 py-8 md:py-12">
           <SectionHeader title="Nos Compilations" href="#" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {COMPILATIONS_DATA.map((item) => (
+            {compilations.map((item) => (
               <OverlayCard key={item.id} item={item} type="compilation" />
             ))}
           </div>
@@ -78,9 +141,9 @@ export default function App() {
 
         {/* Nos Témoignages */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Nos témoignages" href="#" />
+          <SectionHeader title="Nos témoignages" href="/rubrique/temoignages" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS_DATA.map((item) => (
+            {testimonials.map((item) => (
               <OverlayCard key={item.id} item={item} type="testimonial" />
             ))}
           </div>
@@ -88,9 +151,9 @@ export default function App() {
 
         {/* Santé */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Santé" href="#" />
+          <SectionHeader title="Santé" href="/rubrique/sante" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {HEALTH_DATA.map((item) => (
+            {health.map((item) => (
               <StandardCard key={item.id} item={item} />
             ))}
           </div>

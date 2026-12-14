@@ -22,10 +22,10 @@ export const Header: React.FC = () => {
                     <div>   <LogoName className='w-[10em] ' /></div>
                     {/* Desktop Menu */}
                     <nav className=" max-[1100px]:hidden  font-medium flex items-center uppercase space-x-8 text-md degular tracking-wide text-gray-700 ">
-                        <a href="#" className="text-brand-blue hover:text-accent">La une</a>
-                        <a href="#" className="hover:text-brand-blue transition-colors hover:text-accent">En continue</a>
-                        <a href="#" className="hover:text-brand-blue transition-colors hover:text-accent">Videos</a>
-                        <a href="#" className="hover:text-brand-blue transition-colors hover:text-accent">Departement</a>
+                        <a href="/" className="text-brand-blue hover:text-accent">La une</a>
+                        <a href="/rubrique/actualite" className="hover:text-brand-blue transition-colors hover:text-accent">En continue</a>
+                        <a href="/rubrique/videos" className="hover:text-brand-blue transition-colors hover:text-accent">Videos</a>
+                        <a href="/#departements" className="hover:text-brand-blue transition-colors hover:text-accent">Departement</a>
                     </nav>
 
                 </div>

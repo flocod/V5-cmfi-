@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CMFI Douala — Site V5 (Next.js + Ghost)
 
-## Getting Started
+Portail d'actualités de la **Communauté Missionnaire Chrétienne Internationale de Douala**
+([cmfidouala.com](https://cmfidouala.com)). Le contenu éditorial est géré dans **Ghost** (CMS headless),
+le site public est une application **Next.js 16** qui consomme la Content API de Ghost.
 
-First, run the development server:
+## Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+cmfidouala.com          Next.js 16 (Hostinger Node.js, déploiement Git)
+   │  Content API (lecture, ISR 60 s)
+   ▼
+cms.cmfidouala.com      Ghost 6 + MySQL 8 (Docker sur le VPS, nginx + Let's Encrypt)
+   └── /ghost           interface d'administration (articles, tags, pages, médias)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Démarrage local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+cp .env.example .env.local   # renseigner GHOST_CONTENT_API_KEY
+npm run dev                  # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Sans clé (ou si l'API est injoignable), la page d'accueil affiche le contenu de démonstration
+de `lib/constants.ts` — pratique pour le développement UI.
 
-## Learn More
+### Variables d'environnement
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Fichier | Rôle |
+|---|---|---|
+| `GHOST_API_URL` | `.env.local` | URL de Ghost (`https://cms.cmfidouala.com`) |
+| `GHOST_CONTENT_API_KEY` | `.env.local` | Clé Content API (intégration « Site V5 » dans Ghost) |
+| `GHOST_ADMIN_API_KEY` | `.env.migration` | Clé Admin API — **scripts de migration uniquement** |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les clés se créent dans Ghost : **Paramètres → Intégrations → Add custom integration**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Modèle de contenu Ghost
 
-## Deploy on Vercel
+| Section du site | Source Ghost |
+|---|---|
+| Hero « À la une » | dernier post marqué **Featured** (sinon dernier post) |
+| Ticker « En continue » | 5 derniers posts |
+| Notre Sélection | posts tagués `selection` |
+| À voir | posts tagués `videos` (embed YouTube dans le contenu) |
+| Ministère des jeunes | posts tagués `mouvementdesjeunes` |
+| Départements | tags publics Ghost |
+| Compilations | tags publics avec image et ≥ 2 articles |
+| Témoignages | posts tagués `temoignages` |
+| Santé | posts tagués `sante` |
+| Qui sommes-nous, CGU, contact… | pages Ghost servies par `/page/[slug]` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Routes : `/article/[slug]`, `/rubrique/[slug]` (archives + pagination), `/page/[slug]`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Migration du contenu historique
+
+Les scripts dans `scripts/migration/` exportent l'ancien site PHP et importent vers Ghost :
+
+```bash
+python scripts/migration/scrape_site.py    # export public -> migration/
+python scripts/migration/import_ghost.py   # migration/ -> Ghost (idempotent)
+```
+
+`migration/` et `.env.migration` ne sont pas versionnés (voir `.gitignore`).
+
+## Déploiement
+
+- **Site** : app Node.js 22 sur Hostinger, déployée automatiquement depuis ce dépôt GitHub
+  (branche `master` pour la production).
+- **Ghost** : `docker compose` dans `/opt/ghost` sur le VPS (conteneur `ghost:6-alpine` + `mysql:8.0`),
+  reverse-proxy nginx avec TLS. Sauvegardes : volumes Docker + dumps MySQL réguliers.

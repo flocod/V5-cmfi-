@@ -1,0 +1,268 @@
+/**
+ * Client Ghost Content API (lecture seule) + adaptateurs vers les modèles d'affichage.
+ * Utilisé exclusivement côté serveur (Server Components d'app/).
+ */
+import type { CompilationItem, NewsItem, TickerItem, VideoItem } from '@/app/types';
+
+export const GHOST_URL = (process.env.GHOST_API_URL ?? 'https://cms.cmfidouala.com').replace(/\/+$/, '');
+const CONTENT_KEY = process.env.GHOST_CONTENT_API_KEY ?? '';
+export const isGhostConfigured = Boolean(CONTENT_KEY);
+
+// --- Types Ghost (sous-ensemble utile) ---
+
+export interface GhostCount {
+    posts: number;
+}
+
+export interface GhostTag {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    feature_image: string | null;
+    visibility: 'public' | 'internal';
+    count?: GhostCount;
+}
+
+export interface GhostAuthor {
+    id: string;
+    name: string;
+    slug: string;
+    profile_image: string | null;
+}
+
+export interface GhostPost {
+    id: string;
+    uuid: string;
+    title: string;
+    slug: string;
+    html: string | null;
+    excerpt: string | null;
+    custom_excerpt: string | null;
+    feature_image: string | null;
+    featured: boolean;
+    page: boolean;
+    status: string;
+    published_at: string | null;
+    updated_at: string | null;
+    reading_time: number;
+    url: string;
+    primary_tag?: GhostTag;
+    primary_author?: GhostAuthor;
+    tags?: GhostTag[];
+    authors?: GhostAuthor[];
+    meta_title: string | null;
+    meta_description: string | null;
+}
+
+export interface GhostSettings {
+    title: string;
+    description: string;
+    logo: string | null;
+    icon: string | null;
+    cover_image: string | null;
+    navigation: string;
+    lang: string;
+}
+
+export interface GhostPagination {
+    page: number;
+    limit: number;
+    pages: number;
+    total: number;
+    next: number | null;
+    prev: number | null;
+}
+
+interface ListResponse {
+    posts?: GhostPost[];
+    pages?: GhostPost[];
+    tags?: GhostTag[];
+    settings?: GhostSettings;
+    meta?: { pagination?: GhostPagination };
+}
+
+// --- Requêtes ---
+
+type Params = Record<string, string | number | boolean | undefined>;
+
+async function request(
+    resource: 'posts' | 'pages' | 'tags' | 'settings',
+    params: Params = {},
+): Promise<ListResponse> {
+    if (!isGhostConfigured) throw new Error('GHOST_CONTENT_API_KEY manquante (.env.local)');
+    const search = new URLSearchParams({ key: CONTENT_KEY });
+    for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') search.set(k, String(v));
+    }
+    const res = await fetch(`${GHOST_URL}/ghost/api/content/${resource}/?${search.toString()}`, {
+        next: { revalidate: 60, tags: ['ghost'] },
+    });
+    if (!res.ok) throw new Error(`Ghost ${resource}: HTTP ${res.status}`);
+    return res.json();
+}
+
+export async function getSettings(): Promise<GhostSettings | null> {
+    try {
+        const data = await request('settings');
+        return data.settings ?? null;
+    } catch {
+        return null;
+    }
+}
+
+export async function getPosts(opts: { limit?: number; page?: number; filter?: string; include?: string; order?: string } = {}): Promise<{ posts: GhostPost[]; pagination?: GhostPagination }> {
+    const data = await request('posts', {
+        limit: opts.limit ?? 9,
+        page: opts.page,
+        filter: opts.filter,
+        include: opts.include ?? 'tags,authors',
+        order: opts.order ?? 'published_at desc',
+    });
+    return { posts: data.posts ?? [], pagination: data.meta?.pagination };
+}
+
+export async function getFeaturedPost(): Promise<GhostPost | null> {
+    const { posts } = await getPosts({ limit: 1, filter: 'featured:true' });
+    if (posts[0]) return posts[0];
+    const latest = await getPosts({ limit: 1 });
+    return latest.posts[0] ?? null;
+}
+
+export async function getPostBySlug(slug: string): Promise<GhostPost | null> {
+    try {
+        const data = await request('posts', { filter: `slug:'${slug.replace(/'/g, "\\'")}'`, limit: 1 });
+        return data.posts?.[0] ?? null;
+    } catch {
+        return null;
+    }
+}
+
+export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<GhostPost[]> {
+    const tagSlug = post.primary_tag?.slug;
+    try {
+        const { posts } = await getPosts({
+            limit: limit + 1,
+            filter: tagSlug ? `tag:'${tagSlug}'` : undefined,
+        });
+        return posts.filter((p) => p.slug !== post.slug).slice(0, limit);
+    } catch {
+        return [];
+    }
+}
+
+export async function getTagBySlug(slug: string): Promise<GhostTag | null> {
+    try {
+        const data = await request('tags', { filter: `slug:'${slug.replace(/'/g, "\\'")}'`, include: 'count.posts', limit: 1 });
+        return data.tags?.[0] ?? null;
+    } catch {
+        return null;
+    }
+}
+
+export async function getTags(limit = 50): Promise<GhostTag[]> {
+    try {
+        const data = await request('tags', { limit, include: 'count.posts', filter: 'visibility:public' });
+        return data.tags ?? [];
+    } catch {
+        return [];
+    }
+}
+
+export async function getPageBySlug(slug: string): Promise<GhostPost | null> {
+    try {
+        const data = await request('pages', { filter: `slug:'${slug.replace(/'/g, "\\'")}'`, limit: 1, include: 'tags,authors' });
+        return data.pages?.[0] ?? null;
+    } catch {
+        return null;
+    }
+}
+
+// --- Utilitaires ---
+
+export function absoluteImage(url: string | null | undefined): string {
+    if (!url) return '';
+    return url.startsWith('/') ? GHOST_URL + url : url;
+}
+
+/** Réécrit les URL relatives d'images dans le HTML Ghost vers leur URL absolue. */
+export function absolutizeHtml(html: string | null | undefined): string {
+    if (!html) return '';
+    return html.replace(
+        /((?:src|href)=")(\/(?:content\/images|images)\/[^"]*)(")/g,
+        (_m, pre: string, path: string, post: string) => `${pre}${GHOST_URL}${path}${post}`,
+    );
+}
+
+const FALLBACK_IMAGE = (seed: string) =>
+    `https://picsum.photos/seed/${encodeURIComponent(seed)}/600/400`;
+
+export function stripHtml(value: string | null | undefined): string {
+    return (value ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function formatDateFR(iso: string | null | undefined): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const date = d.toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Douala',
+    });
+    const time = d
+        .toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' })
+        .replace(':', 'h');
+    return `${date.charAt(0).toUpperCase()}${date.slice(1)}, ${time}`;
+}
+
+export function formatTimeFR(iso: string | null | undefined): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d
+        .toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' })
+        .replace(':', 'h');
+}
+
+// --- Adaptateurs vers les modèles d'interface ---
+
+export function postToNewsItem(p: GhostPost): NewsItem {
+    return {
+        id: p.id,
+        title: p.title,
+        image: absoluteImage(p.feature_image) || FALLBACK_IMAGE(p.slug),
+        tag: p.primary_tag?.name ?? 'Actualité',
+        tagColor: p.primary_tag?.slug === 'temoignages' ? 'orange' : 'blue',
+        date: formatDateFR(p.published_at),
+        author: p.primary_author ? `Par ${p.primary_author.name}` : undefined,
+        href: `/article/${p.slug}`,
+    };
+}
+
+export function postToVideoItem(p: GhostPost): VideoItem {
+    return {
+        id: p.id,
+        title: p.title,
+        image: absoluteImage(p.feature_image) || FALLBACK_IMAGE(`video-${p.slug}`),
+        tag: p.primary_tag?.name ?? 'Vidéo',
+        href: `/article/${p.slug}`,
+    };
+}
+
+export function postToTickerItem(p: GhostPost): TickerItem {
+    return {
+        time: formatTimeFR(p.published_at),
+        text: p.title,
+        href: `/article/${p.slug}`,
+    };
+}
+
+export function tagToCompilationItem(t: GhostTag): CompilationItem {
+    return {
+        id: t.id,
+        title: t.name,
+        image: absoluteImage(t.feature_image) || FALLBACK_IMAGE(`tag-${t.slug}`),
+        tag: 'Compilation',
+        articleCount: t.count?.posts ?? 0,
+        href: `/rubrique/${t.slug}`,
+    };
+}

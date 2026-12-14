@@ -30,10 +30,10 @@ export const Footer: React.FC = () => {
                         &copy; cmcidouala
                     </div>
                     <div className="flex flex-wrap justify-center gap-6">
-                        <a href="#" className="hover:text-gray-900">Nous écrire</a>
-                        <a href="#" className="hover:text-gray-900">Qui sommes nous ?</a>
-                        <a href="#" className="hover:text-gray-900">CGU</a>
-                        <a href="#" className="hover:text-gray-900">Politique de confidentialité</a>
+                        <a href="/page/nous-ecrire" className="hover:text-gray-900">Nous écrire</a>
+                        <a href="/page/qui-sommes-nous" className="hover:text-gray-900">Qui sommes nous ?</a>
+                        <a href="/page/cgu" className="hover:text-gray-900">CGU</a>
+                        <a href="/page/politique-de-confidentialite" className="hover:text-gray-900">Politique de confidentialité</a>
                     </div>
                 </div>
             </div>

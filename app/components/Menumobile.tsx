@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 type MenuItem = {
     label: string;
     isHeader?: boolean;
+    href?: string;
 };
 
 // const MENU_ITEMS: MenuItem[] = [
@@ -41,18 +42,18 @@ type MenuItem = {
 // Basé sur les sections "About", "Events" et "Nations" du texte source
 export const MENU_ITEMS: MenuItem[] = [
     { label: "À LA UNE", isHeader: true },
-    { label: "Blog & Articles" },
+    { label: "Blog & Articles", href: "/rubrique/actualite" },
     { label: "DÉPARTEMENTS & INSTITUTIONS", isHeader: true },
     { label: "Formation (Training)" },       // Training Institutions (WUPF, SKSG...)
     { label: "Prière & Jeûne" },             // Prayer Institutions (WCPFC...)
     { label: "Œuvres de Miséricorde" },      // Mercy Works (House of Hope, Orphanage)
     { label: "Institutions Académiques" },   // Academic (Schools, University)
-    { label: "Jeunesse & Étudiants" },       // Youth And Student Ministry
+    { label: "Jeunesse & Étudiants", href: "/rubrique/mouvementdesjeunes" },       // Youth And Student Ministry
 
     { label: "MÉDIAS & RESSOURCES", isHeader: true },
     { label: "Radio (RVC)" },
     { label: "Livres (CPH / ZTF Books)" },
-    { label: "Audio-Visuel" },
+    { label: "Audio-Visuel", href: "/rubrique/videos" },
 ];
 
 // Basé sur les sections "Departments", "Institutions" et "Resources" du texte source
@@ -347,7 +348,7 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                         </h3>
                                     ) : (
                                         <a
-                                            href="#"
+                                            href={item.href ?? "#"}
                                             className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group"
                                         >
                                             <span>{item.label}</span>
@@ -377,7 +378,7 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                         </h3>
                                     ) : (
                                         <a
-                                            href="#"
+                                            href={item.href ?? "#"}
                                             className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group"
                                         >
                                             <span>{item.label}</span>
@@ -402,9 +403,9 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                             <p className="text-lg font-georgia leading-[1em] text-gray-300">
                                 Retrouvez tous nos reportages et analyses en format vidéo.
                             </p>
-                            <button className="mt-3 w-full py-2 bg-white text-accent font-bold rounded text-md">
+                            <a href="/rubrique/videos" className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center">
                                 VOIR TOUTES LES VIDÉOS
-                            </button>
+                            </a>
                         </motion.div>
                     </div>
                 </motion.div>

@@ -6,6 +6,17 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'cms.cmfidouala.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '2368',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: '192.168.1.100',
         port: '',
         pathname: '/**', // Autorise tous les chemins

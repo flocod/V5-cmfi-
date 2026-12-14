@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# migration interne (export du site PHP)
+/migration/
+
+# secrets locaux
+.env.migration
+.env.local
+.env*.local

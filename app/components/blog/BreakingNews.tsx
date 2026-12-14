@@ -1,7 +1,11 @@
 import React from 'react';
-import { TICKER_DATA } from '@/lib/constants';
+import { TickerItem } from '@/app/types';
 
-export const BreakingNews: React.FC = () => {
+interface BreakingNewsProps {
+    items: TickerItem[];
+}
+
+export const BreakingNews: React.FC<BreakingNewsProps> = ({ items }) => {
     return (
         <div className="w-full border-y border-gray-200 bg-white">
             <div className="container mx-auto flex items-stretch">
@@ -12,15 +16,15 @@ export const BreakingNews: React.FC = () => {
 
                 {/* Scrolling Content */}
                 <div className="flex-grow overflow-x-auto hide-scrollbar flex items-center py-3 px-4 space-x-8">
-                    {TICKER_DATA.map((item, index) => (
-                        <div key={index} className="flex-shrink-0 flex flex-col md:flex-row md:items-center gap-1 md:gap-3 group cursor-pointer">
+                    {items.map((item, index) => (
+                        <a key={index} href={item.href ?? '#'} className="flex-shrink-0 flex flex-col md:flex-row md:items-center gap-1 md:gap-3 group cursor-pointer">
                             <span className="text-brand-red text-xs font-bold font-serif italic">
                                 {item.time}
                             </span>
                             <span className="text-xs md:text-sm font-medium text-gray-700 group-hover:text-brand-blue transition-colors line-clamp-1 md:line-clamp-none">
                                 {item.text}
                             </span>
-                        </div>
+                        </a>
                     ))}
                 </div>
             </div>
