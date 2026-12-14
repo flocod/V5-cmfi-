@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+migration
+.env*
+!.env.example
+Dockerfile
+.dockerignore
+scripts
+README.md
