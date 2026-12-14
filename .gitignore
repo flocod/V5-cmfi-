@@ -47,3 +47,7 @@ next-env.d.ts
 .env.migration
 .env.local
 .env*.local
+
+# exemples de configuration (sans secrets)
+!.env.example
+!.env.migration.example
