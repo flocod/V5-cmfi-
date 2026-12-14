@@ -5,44 +5,39 @@ export const dynamic = 'force-dynamic';
 
 /** Route de diagnostic temporaire du compteur de vues (aucun secret n'est renvoyé). */
 export async function GET() {
-    const info: Record<string, unknown> = {
-        hasEnv: {
-            DB_HOST: Boolean(process.env.DB_HOST),
-            DB_PORT: Boolean(process.env.DB_PORT),
-            DB_NAME: Boolean(process.env.DB_NAME),
-            DB_USER: Boolean(process.env.DB_USER),
-            DB_PASSWORD: Boolean(process.env.DB_PASSWORD),
-        },
-        dbHost: process.env.DB_HOST ?? null,
-        dbPort: process.env.DB_PORT ?? null,
+    const base = {
+        user: process.env.DB_USER,
+        database: process.env.DB_NAME,
+        port: Number(process.env.DB_PORT ?? 3306),
+        password: process.env.DB_PASSWORD,
     };
-    try {
-        const rawHost = process.env.DB_HOST ?? '127.0.0.1';
-        const host = rawHost === 'localhost' ? '127.0.0.1' : rawHost;
-        const conn = await mysql.createConnection({
-            host,
-            port: Number(process.env.DB_PORT ?? 3306),
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-            database: process.env.DB_NAME,
-            connectTimeout: 5000,
-        });
-        await conn.execute(
-            `CREATE TABLE IF NOT EXISTS post_views (
-                slug VARCHAR(191) NOT NULL PRIMARY KEY,
-                views BIGINT UNSIGNED NOT NULL DEFAULT 0,
-                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
-        );
-        const [rows] = await conn.query('SELECT COUNT(*) AS n FROM post_views');
-        info.ok = true;
-        info.rows = (rows as Array<{ n: number }>)[0];
-        await conn.end();
-    } catch (e: unknown) {
-        const err = e as { code?: string; message?: string };
-        info.ok = false;
-        info.errorCode = err?.code ?? null;
-        info.errorMessage = String(err?.message ?? e).slice(0, 300);
+    const attempts: Array<{ name: string; opts: mysql.ConnectionOptions }> = [
+        { name: 'tcp-127.0.0.1', opts: { ...base, host: '127.0.0.1' } },
+        { name: 'tcp-localhost', opts: { ...base, host: 'localhost' } },
+        { name: 'tcp-::1', opts: { ...base, host: '::1' } },
+        { name: 'socket-/var/run/mysqld/mysqld.sock', opts: { ...base, socketPath: '/var/run/mysqld/mysqld.sock' } },
+        { name: 'socket-/tmp/mysql.sock', opts: { ...base, socketPath: '/tmp/mysql.sock' } },
+        { name: 'socket-/var/lib/mysql/mysql.sock', opts: { ...base, socketPath: '/var/lib/mysql/mysql.sock' } },
+    ];
+    const results: Record<string, unknown> = {};
+    for (const attempt of attempts) {
+        try {
+            const conn = await mysql.createConnection({ ...attempt.opts, connectTimeout: 4000 });
+            await conn.execute(
+                `CREATE TABLE IF NOT EXISTS post_views (
+                    slug VARCHAR(191) NOT NULL PRIMARY KEY,
+                    views BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+            );
+            const [rows] = await conn.query('SELECT COUNT(*) AS n FROM post_views');
+            results[attempt.name] = { ok: true, rows: (rows as Array<{ n: number }>)[0] };
+            await conn.end();
+            return NextResponse.json({ success: attempt.name, results });
+        } catch (e: unknown) {
+            const err = e as { code?: string; errno?: number };
+            results[attempt.name] = { ok: false, code: err?.code ?? String(e) };
+        }
     }
-    return NextResponse.json(info);
+    return NextResponse.json({ success: null, results });
 }
