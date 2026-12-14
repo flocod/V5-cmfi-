@@ -65,7 +65,9 @@ python scripts/migration/import_ghost.py   # migration/ -> Ghost (idempotent)
 
 ## Déploiement
 
-- **Site** : app Node.js 22 sur Hostinger, déployée automatiquement depuis ce dépôt GitHub
-  (branche `master` pour la production).
+- **Site** : app Next.js sur le **VPS** (69.62.126.153) — Node 24, service systemd `cmfi-web`
+  sur `127.0.0.1:3010`, nginx en reverse proxy + TLS pour `cmfidouala.com` / `www`.
+  Mise à jour : `/opt/cmfi-web/deploy.sh` (git pull master, npm ci, build, restart).
+  La preview `v5.cmfidouala.com` tourne sur Hostinger (branche `feat/ghost-cms`).
 - **Ghost** : `docker compose` dans `/opt/ghost` sur le VPS (conteneur `ghost:6-alpine` + `mysql:8.0`),
   reverse-proxy nginx avec TLS. Sauvegardes : volumes Docker + dumps MySQL réguliers.
