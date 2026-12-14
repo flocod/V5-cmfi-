@@ -24,6 +24,7 @@ import {
   absoluteImage,
   getFeaturedPost,
   getPosts,
+  getLatestPostByTag,
   getTags,
   postToNewsItem,
   postToTickerItem,
@@ -90,8 +91,9 @@ export default async function App() {
     .filter((t) => (t.count?.posts ?? 0) >= 2)
     .sort((a, b) => (b.count?.posts ?? 0) - (a.count?.posts ?? 0))
     .slice(0, 3);
+  const compilationLatestPosts = await Promise.all(compilationTags.map((t) => getLatestPostByTag(t.slug)));
   const compilations = compilationTags.length
-    ? compilationTags.map(tagToCompilationItem)
+    ? compilationTags.map((t, i) => tagToCompilationItem(t, compilationLatestPosts[i]?.feature_image))
     : ghostOnline
       ? []
       : COMPILATIONS_DATA;

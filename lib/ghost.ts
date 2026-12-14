@@ -151,6 +151,15 @@ export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<Ghost
     }
 }
 
+export async function getLatestPostByTag(tagSlug: string): Promise<GhostPost | null> {
+    try {
+        const { posts } = await getPosts({ limit: 1, filter: `tag:'${tagSlug}'` });
+        return posts[0] ?? null;
+    } catch {
+        return null;
+    }
+}
+
 export async function getTagBySlug(slug: string): Promise<GhostTag | null> {
     try {
         const data = await request('tags', { filter: `slug:'${slug.replace(/'/g, "\\'")}'`, include: 'count.posts', limit: 1 });
@@ -256,11 +265,12 @@ export function postToTickerItem(p: GhostPost): TickerItem {
     };
 }
 
-export function tagToCompilationItem(t: GhostTag): CompilationItem {
+export function tagToCompilationItem(t: GhostTag, latestPostImage?: string | null): CompilationItem {
     return {
         id: t.id,
         title: t.name,
-        image: absoluteImage(t.feature_image) || FALLBACK_IMAGE(`tag-${t.slug}`),
+        // Visuel : image du post le plus récent de la compilation, sinon image du tag, sinon marque
+        image: absoluteImage(latestPostImage) || absoluteImage(t.feature_image) || FALLBACK_IMAGE(`tag-${t.slug}`),
         tag: 'Compilation',
         articleCount: t.count?.posts ?? 0,
         href: `/rubrique/${t.slug}`,
