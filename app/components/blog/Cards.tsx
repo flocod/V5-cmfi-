@@ -1,11 +1,12 @@
 import React from 'react';
+import Link from 'next/link';
 import { Play, Clock } from 'lucide-react';
 import { NewsItem, VideoItem, CompilationItem, UrgentItem } from '@/app/types';
 
 // --- Standard News Card ---
 export const StandardCard: React.FC<{ item: NewsItem }> = ({ item }) => {
     return (
-        <a href={item.href ?? '#'} className="group flex flex-col h-full">
+        <Link href={item.href ?? '#'} className="group flex flex-col h-full">
             <div className="relative overflow-hidden mb-4 rounded-sm aspect-[3/2]">
                 <img
                     src={item.image}
@@ -30,14 +31,14 @@ export const StandardCard: React.FC<{ item: NewsItem }> = ({ item }) => {
                     </div>
                 )}
             </div>
-        </a>
+        </Link>
     );
 };
 
 // --- Video Card ---
 export const VideoCard: React.FC<{ item: VideoItem }> = ({ item }) => {
     return (
-        <a href={item.href ?? '#'} className="relative group cursor-pointer aspect-video overflow-hidden rounded-sm block">
+        <Link href={item.href ?? '#'} className="relative group cursor-pointer aspect-video overflow-hidden rounded-sm block">
             <img
                 src={item.image}
                 alt={item.title}
@@ -60,7 +61,7 @@ export const VideoCard: React.FC<{ item: VideoItem }> = ({ item }) => {
                     {item.title}
                 </h3>
             </div>
-        </a>
+        </Link>
     );
 };
 
@@ -72,7 +73,7 @@ export const OverlayCard: React.FC<{ item: CompilationItem | NewsItem, type: 'co
     const isCompilation = (item as CompilationItem).articleCount !== undefined;
 
     return (
-        <a href={item.href ?? '#'} className={`relative group cursor-pointer overflow-hidden rounded-sm block ${aspectClass}`}>
+        <Link href={item.href ?? '#'} className={`relative group cursor-pointer overflow-hidden rounded-sm block ${aspectClass}`}>
             <img
                 src={item.image}
                 alt={item.title}
@@ -102,14 +103,14 @@ export const OverlayCard: React.FC<{ item: CompilationItem | NewsItem, type: 'co
                     </p>
                 )}
             </div>
-        </a>
+        </Link>
     );
 };
 
 // --- Urgent Footer Card ---
 export const UrgentCard: React.FC<{ item: UrgentItem }> = ({ item }) => {
     return (
-        <a href={item.href ?? '#'} className="bg-brand-blue p-6 rounded-sm relative overflow-hidden group cursor-pointer hover:bg-blue-800 transition-colors h-full block">
+        <Link href={item.href ?? '#'} className="bg-brand-blue p-6 rounded-sm relative overflow-hidden group cursor-pointer hover:bg-blue-800 transition-colors h-full block">
             <div className="mb-4">
                 <span className="bg-brand-red text-white text-xs font-extrabold px-2 py-1 uppercase">
                     Urgent
@@ -120,6 +121,6 @@ export const UrgentCard: React.FC<{ item: UrgentItem }> = ({ item }) => {
             </h3>
             {/* Decorative element */}
             <div className="absolute -right-6 -bottom-6 w-20 h-20 bg-white/10 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
-        </a>
+        </Link>
     );
 }

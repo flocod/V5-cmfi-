@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
@@ -72,19 +73,19 @@ export default async function RubriquePage({ params, searchParams }: Props) {
                     {pagination && pagination.pages > 1 && (
                         <div className="flex items-center justify-center gap-4 mt-10">
                             {pagination.prev ? (
-                                <a href={`/rubrique/${slug}?page=${pagination.prev}`}
+                                <Link href={`/rubrique/${slug}?page=${pagination.prev}`}
                                    className="px-4 py-2 border border-gray-200 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
                                     Précédent
-                                </a>
+                                </Link>
                             ) : null}
                             <span className="text-sm text-gray-400 font-medium">
                                 Page {pagination.page} / {pagination.pages}
                             </span>
                             {pagination.next ? (
-                                <a href={`/rubrique/${slug}?page=${pagination.next}`}
+                                <Link href={`/rubrique/${slug}?page=${pagination.next}`}
                                    className="px-4 py-2 border border-gray-200 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
                                     Suivant
-                                </a>
+                                </Link>
                             ) : null}
                         </div>
                     )}

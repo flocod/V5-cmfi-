@@ -1,14 +1,17 @@
 "use client"
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Separator } from "@/components/ui/separator"
 import LogoName from '../LogoName';
 import MenuMobile, { NavigationOverlay } from '../Menumobile';
 import { useThemeStore } from '@/app/store/useThemeStore';
+import { useRadio } from '@/app/components/radio/RadioProvider';
 
 export const Header: React.FC = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const { theme, toggleTheme } = useThemeStore();
+    const { togglePanel, panelOpen, isPlaying } = useRadio();
 
     return (
         <header className="w-full select-none font-degular bg-background border-b border-border sticky top-0 z-50">
@@ -19,15 +22,15 @@ export const Header: React.FC = () => {
                 <div className='flex justify-between gap-15'>
 
                     {/* Logo (cliquable : retour à l'accueil) */}
-                    <a href="/" aria-label="CMFI Douala — Retour à l'accueil" className="inline-flex items-center">
+                    <Link href="/" aria-label="CMFI Douala — Retour à l'accueil" className="inline-flex items-center">
                         <LogoName className='w-[10em] ' />
-                    </a>
+                    </Link>
                     {/* Desktop Menu */}
                     <nav className=" max-[1100px]:hidden  font-medium flex items-center uppercase space-x-8 text-md degular tracking-wide text-gray-700 ">
-                        <a href="/" className="text-brand-blue hover:text-accent">La une</a>
-                        <a href="/rubrique/actualite" className="hover:text-brand-blue transition-colors hover:text-accent">En continue</a>
-                        <a href="/rubrique/videos" className="hover:text-brand-blue transition-colors hover:text-accent">Videos</a>
-                        <a href="/#departements" className="hover:text-brand-blue transition-colors hover:text-accent">Departement</a>
+                        <Link href="/" className="text-brand-blue hover:text-accent">La une</Link>
+                        <Link href="/rubrique/actualite" className="hover:text-brand-blue transition-colors hover:text-accent">En continue</Link>
+                        <Link href="/rubrique/videos" className="hover:text-brand-blue transition-colors hover:text-accent">Videos</Link>
+                        <Link href="/#departements" className="hover:text-brand-blue transition-colors hover:text-accent">Departement</Link>
                     </nav>
 
                 </div>
@@ -37,10 +40,22 @@ export const Header: React.FC = () => {
                     {/* Top Utility Bar (Desktop) */}
                     <div className="flex justify-between items-center text-md pr-6 max-[1150px]:pl-4  text-gray-600 gap-6 max-[600px]:gap-4 max-[600px]:pr-0 max-[450px]:gap-3">
                         <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
-                        <div className="flex hover:text-accent items-center justify-center gap-2">
-                            <i className="fa-regular  text-xl fa-signal-stream"></i>
+                        <button
+                            type="button"
+                            onClick={togglePanel}
+                            aria-haspopup="dialog"
+                            aria-expanded={panelOpen}
+                            aria-label="Écouter les radios RVC en direct"
+                            className={`flex hover:text-accent items-center justify-center gap-2 cursor-pointer ${panelOpen ? 'text-accent' : ''}`}
+                        >
+                            <span className="relative">
+                                <i className="fa-regular text-xl fa-signal-stream"></i>
+                                {isPlaying && (
+                                    <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
+                                )}
+                            </span>
                             <span className="max-[450px]:hidden leading-[1em] font-medium">RVC</span>
-                        </div>
+                        </button>
                         <Separator className='bg-border h-full max-[380px]:hidden' decorative={true} orientation='vertical' />
 
                         <div className="flex  hover:text-accent items-center space-x-2 cursor-pointer max-[380px]:hidden">

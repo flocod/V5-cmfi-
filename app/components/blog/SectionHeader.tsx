@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
 interface SectionHeaderProps {
@@ -7,12 +8,22 @@ interface SectionHeaderProps {
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, href = '#' }) => {
-    return (
-        <div className="flex items-center space-x-2 mb-6 group cursor-pointer">
+    const content = (
+        <>
             <h2 className="text-3xl font-serif font-bold text-gray-900 group-hover:text-brand-blue transition-colors">
                 {title}
             </h2>
             <ChevronRight className="text-gray-400 group-hover:text-brand-blue transition-colors mt-1" size={28} />
-        </div>
+        </>
+    );
+
+    if (!href || href === '#') {
+        return <div className="flex items-center space-x-2 mb-6 group">{content}</div>;
+    }
+
+    return (
+        <Link href={href} className="flex items-center space-x-2 mb-6 group cursor-pointer w-fit">
+            {content}
+        </Link>
     );
 };

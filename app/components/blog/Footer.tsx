@@ -1,5 +1,6 @@
 import React from 'react';
 import { Facebook, Twitter, Instagram, Youtube, MapPin, Phone, Mail, MessageCircle, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import LogoName from '../LogoName';
 
 const NAV_LINKS = [
@@ -44,13 +45,13 @@ export const Footer: React.FC = () => {
 
                     {/* Marque + réseaux sociaux */}
                     <div>
-                        <a
+                        <Link
                             href="/"
                             aria-label="CMFI Douala — Retour à l'accueil"
                             className="inline-block bg-white rounded-sm px-4 py-2 mb-4"
                         >
                             <LogoName className="w-[10em]" />
-                        </a>
+                        </Link>
                         <p className="text-sm text-blue-100 leading-relaxed mb-5">
                             Communauté Missionnaire Chrétienne Internationale — Province Spirituelle de Douala.
                             Actualités, enseignements et vie de l&apos;Église.
@@ -82,10 +83,10 @@ export const Footer: React.FC = () => {
                         <ul className="space-y-2 text-sm">
                             {NAV_LINKS.map((link) => (
                                 <li key={link.href}>
-                                    <a href={link.href} className="inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors">
+                                    <Link href={link.href} className="inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors">
                                         <ChevronRight className="w-3.5 h-3.5 text-blue-300" aria-hidden="true" />
                                         {link.label}
-                                    </a>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -94,10 +95,10 @@ export const Footer: React.FC = () => {
                         <ul className="space-y-2 text-sm">
                             {INFO_LINKS.map((link) => (
                                 <li key={link.href}>
-                                    <a href={link.href} className="inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors">
+                                    <Link href={link.href} className="inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors">
                                         <ChevronRight className="w-3.5 h-3.5 text-blue-300" aria-hidden="true" />
                                         {link.label}
-                                    </a>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -182,11 +183,11 @@ export const Footer: React.FC = () => {
                         &copy; {year} CMFI Douala — Tous droits réservés
                     </div>
                     <div className="flex flex-wrap justify-center gap-6">
-                        <a href="/page/politique-de-confidentialite" className="hover:text-white transition-colors">
+                        <Link href="/page/politique-de-confidentialite" className="hover:text-white transition-colors">
                             Politique de confidentialité
-                        </a>
-                        <a href="/page/cgu" className="hover:text-white transition-colors">CGU</a>
-                        <a href="/page/nous-ecrire" className="hover:text-white transition-colors">Nous écrire</a>
+                        </Link>
+                        <Link href="/page/cgu" className="hover:text-white transition-colors">CGU</Link>
+                        <Link href="/page/nous-ecrire" className="hover:text-white transition-colors">Nous écrire</Link>
                     </div>
                 </div>
             </div>

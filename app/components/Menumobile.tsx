@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Menu, X, Search, User, PlayCircle, ChevronRight } from 'lucide-react';
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -347,13 +348,13 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                             {item.label}
                                         </h3>
                                     ) : (
-                                        <a
+                                        <Link
                                             href={item.href ?? "#"}
                                             className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group"
                                         >
                                             <span>{item.label}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                        </a>
+                                        </Link>
                                     )}
                                 </motion.div>
                             ))}
@@ -377,13 +378,13 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                             {item.label}
                                         </h3>
                                     ) : (
-                                        <a
+                                        <Link
                                             href={item.href ?? "#"}
                                             className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group"
                                         >
                                             <span>{item.label}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                        </a>
+                                        </Link>
                                     )}
                                 </motion.div>
                             ))}
@@ -403,9 +404,9 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                             <p className="text-lg font-georgia leading-[1em] text-gray-300">
                                 Retrouvez tous nos reportages et analyses en format vidéo.
                             </p>
-                            <a href="/rubrique/videos" className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center">
+                            <Link href="/rubrique/videos" className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center">
                                 VOIR TOUTES LES VIDÉOS
-                            </a>
+                            </Link>
                         </motion.div>
                     </div>
                 </motion.div>

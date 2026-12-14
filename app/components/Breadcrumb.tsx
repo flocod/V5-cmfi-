@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
 export interface BreadcrumbEntry {
@@ -29,9 +30,9 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, tone = 'default' 
                     <li key={`${item.label}-${index}`} className="flex items-center gap-1.5 md:gap-2 min-w-0">
                         {index > 0 && <ChevronRight className={`w-3 h-3 shrink-0 ${sep}`} aria-hidden="true" />}
                         {item.href ? (
-                            <a href={item.href} className={`${link} whitespace-nowrap`}>
+                            <Link href={item.href} className={`${link} whitespace-nowrap`}>
                                 {item.label}
-                            </a>
+                            </Link>
                         ) : (
                             <span className={`${current} line-clamp-1 max-w-[55vw] md:max-w-md`} aria-current="page">
                                 {item.label}

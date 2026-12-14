@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Badge } from "@/components/ui/badge"
 
 interface HeroProps {
@@ -13,7 +14,7 @@ interface HeroProps {
 export const Hero: React.FC<HeroProps> = ({ title, description, image, tag, href = '#' }) => {
     return (
         <section className=" mx-auto">
-            <a href={href} className='flex max-[1024px]:flex-col-reverse max-[1024px]:pb-2 group'>
+            <Link href={href} className='flex max-[1024px]:flex-col-reverse max-[1024px]:pb-2 group'>
                 <div className="w-[50%] px-10 py-15 max-[1024px]:w-full max-[1024px]:px-4 max-[1024px]:py-4">
 
                     {/* Left Content */}
@@ -44,7 +45,7 @@ export const Hero: React.FC<HeroProps> = ({ title, description, image, tag, href
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                 </div>
-            </a>
+            </Link>
         </section>
     );
 };

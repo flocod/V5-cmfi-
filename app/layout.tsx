@@ -1,4 +1,5 @@
 import { ThemeManager } from "@/app/components/ThemeManager";
+import { RadioProvider } from "@/app/components/radio/RadioProvider";
 import type { Metadata } from "next";
 import "./globals.css";
 import "./styles/all.min.css";
@@ -86,7 +87,7 @@ export default function RootLayout({
         className={`${degularDisplay.variable} ${georgia.variable} antialiased`}
       >
         <ThemeManager>
-          {children}
+          <RadioProvider>{children}</RadioProvider>
         </ThemeManager>
       </body>
     </html>

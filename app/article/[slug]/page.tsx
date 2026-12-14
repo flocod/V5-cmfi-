@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
@@ -86,10 +87,10 @@ export default async function ArticlePage({ params }: Props) {
                     {post.tags && post.tags.filter((t) => t.visibility === 'public').length > 0 && (
                         <div className="mt-10 pt-6 border-t border-gray-100 flex flex-wrap gap-2">
                             {post.tags.filter((t) => t.visibility === 'public').map((t) => (
-                                <a key={t.id} href={`/rubrique/${t.slug}`}
+                                <Link key={t.id} href={`/rubrique/${t.slug}`}
                                    className="text-xs font-bold uppercase px-3 py-1 bg-gray-100 text-gray-600 hover:bg-brand-blue hover:text-white transition-colors">
                                     #{t.name}
-                                </a>
+                                </Link>
                             ))}
                         </div>
                     )}

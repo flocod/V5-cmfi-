@@ -98,10 +98,10 @@ export default async function App() {
       ? []
       : COMPILATIONS_DATA;
   const departments = publicTags.length
-    ? publicTags.map((t) => t.name).slice(0, 10)
+    ? publicTags.slice(0, 10).map((t) => ({ name: t.name, href: `/rubrique/${t.slug}` }))
     : ghostOnline
       ? []
-      : DEPARTMENTS;
+      : DEPARTMENTS.map((name) => ({ name }));
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
