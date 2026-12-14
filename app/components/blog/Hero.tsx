@@ -22,11 +22,11 @@ export const Hero: React.FC<HeroProps> = ({ title, description, image, tag, href
                         <Badge className='rounded-none bg-accent font-medium font-degular text-md'> {tag}</Badge>
 
 
-                        <h1 className="text-3xl md:text-4xl lg:text-7xl font-degular leading-[.9em] line-clamp-3 font-bold  text-gray-900 group-hover:text-brand-blue transition-colors">
+                        <h1 className="text-3xl md:text-4xl lg:text-7xl font-degular leading-[.9em] line-clamp-3 font-bold  text-gray-900 dark:text-gray-100 group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors">
                             {title}
                         </h1>
 
-                        <p className="text-gray-600  text-lg  leading-[1.2em] line-clamp-4">
+                        <p className="text-gray-600 dark:text-gray-300  text-lg  leading-[1.2em] line-clamp-4">
                             {description}
                         </p>
                     </div>

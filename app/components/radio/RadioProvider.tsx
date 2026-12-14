@@ -182,7 +182,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                     <div
                         role="dialog"
                         aria-label="Radios RVC en direct"
-                        className="fixed right-4 top-16 z-50 w-[330px] max-w-[calc(100vw-2rem)] bg-white rounded-lg shadow-2xl border border-gray-100 overflow-hidden"
+                        className="fixed right-4 top-16 z-50 w-[330px] max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-lg shadow-2xl border border-gray-100 dark:border-neutral-800 overflow-hidden"
                     >
                         <div className="bg-brand-blue text-white px-4 py-3 flex items-center justify-between">
                             <div className="flex items-center gap-2 font-bold uppercase tracking-wide text-sm">
@@ -198,7 +198,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                 <X size={18} />
                             </button>
                         </div>
-                        <ul className="divide-y divide-gray-100">
+                        <ul className="divide-y divide-gray-100 dark:divide-neutral-800">
                             {RADIO_STATIONS.map((station) => {
                                 const active = current?.id === station.id;
                                 return (
@@ -207,11 +207,11 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                             type="button"
                                             onClick={() => playStation(station)}
                                             aria-pressed={active && isPlaying}
-                                            className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${active ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+                                            className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${active ? 'bg-blue-50 dark:bg-blue-950/60' : 'hover:bg-gray-50 dark:hover:bg-neutral-800'}`}
                                         >
                                             <span className="flex items-center gap-3 min-w-0">
                                                 <span
-                                                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-brand-blue text-white' : 'bg-blue-50 text-brand-blue'}`}
+                                                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${active ? 'bg-brand-blue text-white' : 'bg-blue-50 text-brand-blue dark:bg-neutral-800 dark:text-blue-400'}`}
                                                 >
                                                     {active && isLoading ? (
                                                         <Loader2 className="animate-spin" size={16} aria-hidden="true" />
@@ -222,10 +222,10 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                                     )}
                                                 </span>
                                                 <span className="min-w-0">
-                                                    <span className="block font-bold text-sm text-gray-900 truncate">
+                                                    <span className="block font-bold text-sm text-gray-900 dark:text-gray-100 truncate">
                                                         {station.name}
                                                     </span>
-                                                    <span className="block text-xs text-gray-500 truncate">
+                                                    <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">
                                                         {station.location}
                                                     </span>
                                                 </span>
@@ -241,7 +241,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                 );
                             })}
                         </ul>
-                        <p className="px-4 py-2 text-[11px] text-gray-400 border-t border-gray-100">
+                        <p className="px-4 py-2 text-[11px] text-gray-400 border-t border-gray-100 dark:border-neutral-800">
                             Le son continue pendant votre navigation sur le site.
                         </p>
                     </div>

@@ -10,10 +10,10 @@ interface SectionHeaderProps {
 export const SectionHeader: React.FC<SectionHeaderProps> = ({ title, href = '#' }) => {
     const content = (
         <>
-            <h2 className="text-3xl font-serif font-bold text-gray-900 group-hover:text-brand-blue transition-colors">
+            <h2 className="text-3xl font-serif font-bold text-gray-900 dark:text-gray-100 group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors">
                 {title}
             </h2>
-            <ChevronRight className="text-gray-400 group-hover:text-brand-blue transition-colors mt-1" size={28} />
+            <ChevronRight className="text-gray-400 group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors mt-1" size={28} />
         </>
     );
 

@@ -16,17 +16,17 @@ export const StandardCard: React.FC<{ item: NewsItem }> = ({ item }) => {
             </div>
             <div className="flex flex-col flex-grow">
                 {item.tag && (
-                    <span className={`text-xs font-bold uppercase mb-2 ${item.tagColor === 'orange' ? 'text-orange-600' : 'text-brand-blue'
+                    <span className={`text-xs font-bold uppercase mb-2 ${item.tagColor === 'orange' ? 'text-orange-600 dark:text-orange-400' : 'text-brand-blue dark:text-blue-400'
                         }`}>
                         {item.tag}
                     </span>
                 )}
                 <span className="text-xs text-gray-400 mb-2 font-medium italic">{item.date}</span>
-                <h3 className="text-lg font-bold text-gray-900 mb-3 leading-tight group-hover:text-brand-blue transition-colors line-clamp-3">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3 leading-tight group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors line-clamp-3">
                     {item.title}
                 </h3>
                 {item.author && (
-                    <div className="mt-auto pt-2 text-xs text-gray-400 font-medium border-t border-gray-100">
+                    <div className="mt-auto pt-2 text-xs text-gray-400 font-medium border-t border-gray-100 dark:border-neutral-800">
                         {item.author}
                     </div>
                 )}

@@ -104,7 +104,7 @@ export default async function App() {
       : DEPARTMENTS.map((name) => ({ name }));
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
       <main className="grow">
@@ -116,7 +116,7 @@ export default async function App() {
 
         {/* Notre Selection */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <h2 className="text-3xl font-serif font-bold mb-6 text-gray-900">Notre Selection</h2>
+          <h2 className="text-3xl font-serif font-bold mb-6 text-gray-900 dark:text-gray-100">Notre Selection</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {selection.map((item) => (
               <StandardCard key={item.id} item={item} />
@@ -126,7 +126,7 @@ export default async function App() {
 
         {/* A Voir (Videos) */}
         {videos.length > 0 && (
-          <section className="bg-gray-50 py-8 md:py-12">
+          <section className="bg-gray-50 dark:bg-neutral-900/60 py-8 md:py-12">
             <div className="container mx-auto px-4">
               <SectionHeader title="À voir" href="/rubrique/videos" />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -148,8 +148,8 @@ export default async function App() {
           </div>
 
           {departments.length > 0 && (
-            <div id="departements" className="bg-blue-50 p-6 rounded-lg mt-8">
-              <h3 className="text-sm uppercase text-gray-500 font-semibold mb-4">Plus d&apos;actualité par département</h3>
+            <div id="departements" className="bg-blue-50 dark:bg-neutral-900 p-6 rounded-lg mt-8">
+              <h3 className="text-sm uppercase text-gray-500 dark:text-gray-400 font-semibold mb-4">Plus d&apos;actualité par département</h3>
               <DepartmentPills departments={departments} />
             </div>
           )}

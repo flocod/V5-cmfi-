@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Search, User, PlayCircle, ChevronRight } from 'lucide-react';
+import { Menu, X, Search, User, PlayCircle, ChevronRight, Sun, Moon, Monitor } from 'lucide-react';
 
 import { motion, AnimatePresence } from "framer-motion";
+import { useThemeStore } from "@/app/store/useThemeStore";
 // --- TYPES & DATA ---
 
 type MenuItem = {
@@ -255,7 +256,7 @@ const MagazineSection = () => {
 //                                     {item.label}
 //                                 </h3>
 //                             ) : (
-//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group">
+//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group">
 //                                     <span>{item.label}</span>
 //                                     <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
 //                                 </a>
@@ -273,7 +274,7 @@ const MagazineSection = () => {
 //                                     {item.label}
 //                                 </h3>
 //                             ) : (
-//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group">
+//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group">
 //                                     <span>{item.label}</span>
 //                                     <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
 //                                 </a>
@@ -317,7 +318,14 @@ const listItem = {
     show: { opacity: 1, x: 0, transition: { duration: 0.3 } },
 };
 
+const THEME_OPTIONS = [
+    { value: "light" as const, label: "Clair", icon: Sun },
+    { value: "dark" as const, label: "Sombre", icon: Moon },
+    { value: "system" as const, label: "Système", icon: Monitor },
+];
+
 export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+    const { theme, setTheme } = useThemeStore();
     return (
         <AnimatePresence>
             {isOpen && (
@@ -326,7 +334,7 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                     animate={{ x: "0%", opacity: 1 }}
                     exit={{ x: "-100%", opacity: 1 }}
                     transition={{ duration: 0.35, ease: "easeInOut" }}
-                    className="fixed right-0 inset-0 -z-1 flex flex-col bg-white pt-13 lg:w-[500px]"
+                    className="fixed right-0 inset-0 -z-1 flex flex-col bg-white dark:bg-neutral-950 pt-13 lg:w-[500px]"
                 >
                     <div className="flex-1 overflow-y-auto border-t border-border pl-4 lg:pl-10 p-6 pt-2 lg:pt-6 space-y-0">
 
@@ -350,7 +358,7 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                     ) : (
                                         <Link
                                             href={item.href ?? "#"}
-                                            className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group"
+                                            className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
                                         >
                                             <span>{item.label}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -380,7 +388,7 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                     ) : (
                                         <Link
                                             href={item.href ?? "#"}
-                                            className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 hover:text-red-600 transition-colors py-0 pb-1 border-b border-gray-100 group"
+                                            className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
                                         >
                                             <span>{item.label}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -389,6 +397,40 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                 </motion.div>
                             ))}
                         </motion.nav>
+
+                        {/* Apparence : clair / sombre / système */}
+                        <motion.div
+                            className="mt-8"
+                            variants={listItem}
+                            initial="hidden"
+                            animate="show"
+                        >
+                            <h3 className="font-bold text-xl uppercase tracking-wider inline-block mb-3">
+                                Apparence
+                            </h3>
+                            <div role="group" aria-label="Thème d'affichage" className="grid grid-cols-3 gap-2">
+                                {THEME_OPTIONS.map((opt) => {
+                                    const Icon = opt.icon;
+                                    const active = theme === opt.value;
+                                    return (
+                                        <button
+                                            key={opt.value}
+                                            type="button"
+                                            onClick={() => setTheme(opt.value)}
+                                            aria-pressed={active}
+                                            className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-sm font-bold transition-colors ${
+                                                active
+                                                    ? "border-brand-blue bg-brand-blue text-white"
+                                                    : "border-gray-200 text-gray-700 hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                                            }`}
+                                        >
+                                            <Icon className="w-5 h-5" aria-hidden="true" />
+                                            {opt.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </motion.div>
 
                         {/* Video Teaser */}
                         <motion.div

@@ -44,7 +44,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-white">
+        <div className="min-h-screen flex flex-col bg-background">
             <Header />
             <main className="grow">
                 <section className="bg-brand-blue text-white py-10 mb-8">
@@ -61,7 +61,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
 
                 <section className="container mx-auto px-4 pb-12">
                     {posts.length === 0 ? (
-                        <p className="text-gray-500 italic">Aucun article dans cette rubrique pour le moment.</p>
+                        <p className="text-gray-500 dark:text-gray-400 italic">Aucun article dans cette rubrique pour le moment.</p>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                             {posts.map((p) => (
@@ -74,7 +74,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
                         <div className="flex items-center justify-center gap-4 mt-10">
                             {pagination.prev ? (
                                 <Link href={`/rubrique/${slug}?page=${pagination.prev}`}
-                                   className="px-4 py-2 border border-gray-200 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
+                                   className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
                                     Précédent
                                 </Link>
                             ) : null}
@@ -83,7 +83,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
                             </span>
                             {pagination.next ? (
                                 <Link href={`/rubrique/${slug}?page=${pagination.next}`}
-                                   className="px-4 py-2 border border-gray-200 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
+                                   className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
                                     Suivant
                                 </Link>
                             ) : null}

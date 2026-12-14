@@ -19,9 +19,9 @@ interface BreadcrumbProps {
  */
 export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, tone = 'default' }) => {
     const base = tone === 'onDark' ? 'text-blue-200' : 'text-gray-400';
-    const link = tone === 'onDark' ? 'hover:text-white transition-colors' : 'hover:text-brand-blue transition-colors';
-    const current = tone === 'onDark' ? 'text-white' : 'text-gray-600';
-    const sep = tone === 'onDark' ? 'text-blue-300' : 'text-gray-300';
+    const link = tone === 'onDark' ? 'hover:text-white transition-colors' : 'hover:text-brand-blue dark:hover:text-blue-400 transition-colors';
+    const current = tone === 'onDark' ? 'text-white' : 'text-gray-600 dark:text-gray-200';
+    const sep = tone === 'onDark' ? 'text-blue-300' : 'text-gray-300 dark:text-neutral-600';
 
     return (
         <nav aria-label="Fil d'Ariane" className={`text-[11px] md:text-xs uppercase tracking-wide font-bold mb-4 ${base}`}>

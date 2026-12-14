@@ -194,3 +194,13 @@ body {
 .ghost-content li { margin: 0.35em 0; }
 .ghost-content hr { border-color: #e5e7eb; margin: 2em 0; }
 .ghost-content strong { font-weight: 700; color: #111827; }
+
+
+/* --- Thème sombre : contenu des articles Ghost --- */
+.dark .ghost-content { color: #d1d5db; }
+.dark .ghost-content h2,
+.dark .ghost-content h3,
+.dark .ghost-content strong { color: #f3f4f6; }
+.dark .ghost-content a { color: #60a5fa; }
+.dark .ghost-content blockquote { color: #9ca3af; }
+.dark .ghost-content hr { border-color: #374151; }

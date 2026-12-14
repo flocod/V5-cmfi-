@@ -26,12 +26,12 @@ export default async function GhostPage({ params }: Props) {
     if (!page) notFound();
 
     return (
-        <div className="min-h-screen flex flex-col bg-white">
+        <div className="min-h-screen flex flex-col bg-background">
             <Header />
             <main className="grow">
                 <article className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
                     <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: page.title }]} />
-                    <h1 className="text-3xl md:text-5xl font-degular font-bold leading-tight text-gray-900 mb-8">
+                    <h1 className="text-3xl md:text-5xl font-degular font-bold leading-tight text-gray-900 dark:text-gray-100 mb-8">
                         {page.title}
                     </h1>
                     <div
