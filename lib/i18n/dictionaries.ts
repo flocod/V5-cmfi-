@@ -15,6 +15,7 @@ const fr = {
         by: 'Par',
         readingTime: '{n} min de lecture',
         videoTag: 'Vidéo',
+        views: 'Vues',
     },
     header: {
         frontPage: 'La une',
@@ -41,7 +42,15 @@ const fr = {
         health: 'Santé',
     },
     cards: { compilationOf: 'Une compilation de {count} articles' },
-    article: { notFound: 'Article introuvable', related: 'À lire aussi' },
+    article: {
+        notFound: 'Article introuvable',
+        related: 'À lire aussi',
+        share: 'Partager cet article',
+        shareOn: 'Partager sur {network}',
+        copyLink: 'Copier le lien',
+        copied: 'Lien copié !',
+        shareNative: 'Partager…',
+    },
     rubrique: {
         label: 'Rubrique',
         notFound: 'Rubrique introuvable',
@@ -115,6 +124,7 @@ const en: Dictionary = {
         by: 'By',
         readingTime: '{n} min read',
         videoTag: 'Video',
+        views: 'Views',
     },
     header: {
         frontPage: 'Headlines',
@@ -141,7 +151,15 @@ const en: Dictionary = {
         health: 'Health',
     },
     cards: { compilationOf: 'A compilation of {count} articles' },
-    article: { notFound: 'Article not found', related: 'Read next' },
+    article: {
+        notFound: 'Article not found',
+        related: 'Read next',
+        share: 'Share this article',
+        shareOn: 'Share on {network}',
+        copyLink: 'Copy link',
+        copied: 'Link copied!',
+        shareNative: 'Share…',
+    },
     rubrique: {
         label: 'Section',
         notFound: 'Section not found',

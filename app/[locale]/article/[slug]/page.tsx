@@ -2,11 +2,14 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Eye } from 'lucide-react';
+import { incrementAndGetViews } from '@/lib/views';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { StandardCard } from '@/app/components/blog/Cards';
 import { SectionHeader } from '@/app/components/blog/SectionHeader';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
+import { ShareButtons } from '@/app/components/blog/ShareButtons';
 import {
     absoluteImage,
     absolutizeHtml,
@@ -56,6 +59,9 @@ export default async function ArticlePage({ params }: Props) {
     const post = await getPostBySlug(slug);
     if (!post) notFound();
 
+    // Compteur de vues (incrémenté à chaque consultation, initialisé avec l'historique du site)
+    const views = await incrementAndGetViews(post.slug);
+
     const related = await getRelatedPosts(post, 3);
     const featureImage = absoluteImage(post.feature_image);
     const tag = post.primary_tag;
@@ -81,6 +87,14 @@ export default async function ArticlePage({ params }: Props) {
                         <span className="italic">{formatDate(post.published_at, locale)}</span>
                         {post.primary_author && <span>{dict.common.by} {post.primary_author.name}</span>}
                         {post.reading_time ? <span>{t(dict.common.readingTime, { n: post.reading_time })}</span> : null}
+                        <span
+                            className="inline-flex items-center gap-1"
+                            aria-label={dict.common.views}
+                            title={dict.common.views}
+                        >
+                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                            {views.toLocaleString(locale === 'en' ? 'en-GB' : 'fr-FR')}
+                        </span>
                     </div>
 
                     {featureImage && (
@@ -93,6 +107,17 @@ export default async function ArticlePage({ params }: Props) {
                     <div
                         className="ghost-content"
                         dangerouslySetInnerHTML={{ __html: absolutizeHtml(post.html) }}
+                    />
+
+                    <ShareButtons
+                        title={post.title}
+                        labels={{
+                            title: dict.article.share,
+                            shareOn: dict.article.shareOn,
+                            copy: dict.article.copyLink,
+                            copied: dict.article.copied,
+                            native: dict.article.shareNative,
+                        }}
                     />
 
                     {post.tags && post.tags.filter((tg) => tg.visibility === 'public').length > 0 && (

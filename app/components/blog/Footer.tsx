@@ -67,6 +67,7 @@ export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
                                aria-label="WhatsApp" className="text-blue-100 hover:text-white transition-colors">
                                 <MessageCircle size={20} />
                             </a>
+                            {/* Réseaux masqués pour l'instant : pas d'URL officielle fournie.
                             <a href="#" aria-label="Twitter" className="text-blue-100 hover:text-white transition-colors">
                                 <Twitter size={20} />
                             </a>
@@ -76,6 +77,7 @@ export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
                             <a href="#" aria-label="YouTube" className="text-blue-100 hover:text-white transition-colors">
                                 <Youtube size={20} />
                             </a>
+                            */}
                         </div>
                     </div>
 

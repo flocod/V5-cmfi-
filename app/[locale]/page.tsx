@@ -197,7 +197,8 @@ export default async function App({ params }: { params: Promise<{ locale: string
           </section>
         )}
 
-        {/* Urgent Footer Grid */}
+        {/* Urgent Footer Grid — désactivé pour l'instant : les 3 cartes pointent vers des pages
+            qui n'existent pas encore. À réactiver quand les pages/articles correspondants seront créés.
         <section className="container mx-auto px-4 py-8 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {URGENT_DATA.map((item) => (
@@ -205,6 +206,7 @@ export default async function App({ params }: { params: Promise<{ locale: string
             ))}
           </div>
         </section>
+        */}
       </main>
 
       <Footer locale={locale} />

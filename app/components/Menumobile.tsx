@@ -48,31 +48,33 @@ export const MENU_ITEMS: MenuItem[] = [
     { label: "À LA UNE", isHeader: true },
     { label: "Blog & Articles", href: "/rubrique/actualite" },
     { label: "DÉPARTEMENTS & INSTITUTIONS", isHeader: true },
-    { label: "Formation (Training)" },       // Training Institutions (WUPF, SKSG...)
-    { label: "Prière & Jeûne" },             // Prayer Institutions (WCPFC...)
-    { label: "Œuvres de Miséricorde" },      // Mercy Works (House of Hope, Orphanage)
-    { label: "Institutions Académiques" },   // Academic (Schools, University)
+    // Entrées masquées pour l'instant : elles ne mènent encore vers aucune page.
+    // { label: "Formation (Training)" },       // Training Institutions (WUPF, SKSG...)
+    // { label: "Prière & Jeûne" },             // Prayer Institutions (WCPFC...)
+    // { label: "Œuvres de Miséricorde" },      // Mercy Works (House of Hope, Orphanage)
+    // { label: "Institutions Académiques" },   // Academic (Schools, University)
     { label: "Jeunesse & Étudiants", href: "/rubrique/mouvementdesjeunes" },       // Youth And Student Ministry
 
     { label: "MÉDIAS & RESSOURCES", isHeader: true },
-    { label: "Radio (RVC)" },
-    { label: "Livres (CPH / ZTF Books)" },
+    // { label: "Radio (RVC)" }, // la radio reste accessible via le bouton RVC de l'en-tête
+    // { label: "Livres (CPH / ZTF Books)" },
     { label: "Audio-Visuel", href: "/rubrique/videos" },
 ];
 
 // Basé sur les sections "Departments", "Institutions" et "Resources" du texte source
 export const THEMES: MenuItem[] = [
-    { label: "DÉPARTEMENTS & INSTITUTIONS", isHeader: true },
-    { label: "Formation (Training)" },       // Training Institutions (WUPF, SKSG...)
-    { label: "Prière & Jeûne" },             // Prayer Institutions (WCPFC...)
-    { label: "Œuvres de Miséricorde" },      // Mercy Works (House of Hope, Orphanage)
-    { label: "Institutions Académiques" },   // Academic (Schools, University)
-    { label: "Jeunesse & Étudiants" },       // Youth And Student Ministry
+    // Blocs masqués pour l'instant : ces entrées ne mènent encore vers aucune page.
+    // { label: "DÉPARTEMENTS & INSTITUTIONS", isHeader: true },
+    // { label: "Formation (Training)" },       // Training Institutions (WUPF, SKSG...)
+    // { label: "Prière & Jeûne" },             // Prayer Institutions (WCPFC...)
+    // { label: "Œuvres de Miséricorde" },      // Mercy Works (House of Hope, Orphanage)
+    // { label: "Institutions Académiques" },   // Academic (Schools, University)
+    // { label: "Jeunesse & Étudiants" },       // Youth And Student Ministry
 
-    { label: "MÉDIAS & RESSOURCES", isHeader: true },
-    { label: "Radio (RVC)" },
-    { label: "Livres (CPH / ZTF Books)" },
-    { label: "Audio-Visuel" },
+    // { label: "MÉDIAS & RESSOURCES", isHeader: true },
+    // { label: "Radio (RVC)" },
+    // { label: "Livres (CPH / ZTF Books)" },
+    // { label: "Audio-Visuel" },
 
     { label: "À PROPOS (WHO WE ARE)", isHeader: true },
     { label: "Notre Vision", href: "/page/notre-vision" },      // Our Vision
@@ -83,8 +85,8 @@ export const THEMES: MenuItem[] = [
     { label: "Le Fondateur (ZTF)", href: "/page/le-fondateur" },// Founder
 
     { label: "EXPLORER", isHeader: true },
-    { label: "Nations" },
-    { label: "Événements (PFC)" },
+    // { label: "Nations" },
+    // { label: "Événements (PFC)" },
     { label: "Contact", href: "/page/nous-ecrire" },
 
 ];
