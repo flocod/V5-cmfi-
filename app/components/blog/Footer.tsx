@@ -2,20 +2,8 @@ import React from 'react';
 import { Facebook, Twitter, Instagram, Youtube, MapPin, Phone, Mail, MessageCircle, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import LogoName from '../LogoName';
-
-const NAV_LINKS = [
-    { label: 'Accueil', href: '/' },
-    { label: 'Actualités', href: '/rubrique/actualite' },
-    { label: 'Vidéos', href: '/rubrique/videos' },
-    { label: 'Mouvement des jeunes', href: '/rubrique/mouvementdesjeunes' },
-    { label: 'Départements', href: '/#departements' },
-];
-
-const INFO_LINKS = [
-    { label: 'Qui sommes-nous ?', href: '/page/qui-sommes-nous' },
-    { label: 'Nous écrire', href: '/page/nous-ecrire' },
-    { label: 'CGU', href: '/page/cgu' },
-];
+import { localePath, type Locale } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
 const PHONES = [
     { label: '(+237) 677 551 174', href: 'tel:+237677551174' },
@@ -26,17 +14,32 @@ const PHONES = [
 
 const EMAILS = ['contact@cmfidouala.com', 'leaderoffice@cmfidouala.com', 'websupport@cmfidouala.com'];
 
-const PARTNERS = [
+const PARTNERS: { label: string; labelEn?: string; href: string; logo: string; wide?: boolean }[] = [
     { label: 'ZTF Ministry', href: 'https://www.ztfministry.org/', logo: '/partners/cmfionline-clv2.png', wide: true },
     { label: 'ZTF Books', href: 'https://www.ztfbooks.com/', logo: '/partners/partner1.png' },
     { label: 'BCC', href: 'http://www.bcc.ztfministry.org/', logo: '/partners/partner2.png' },
     { label: 'CMFI Radio', href: 'https://cmfiradio.org/', logo: '/partners/partner3.png' },
-    { label: 'Téléchargements ZTF', href: 'https://download.ztfministry.org/', logo: '/partners/partner4.png' },
+    { label: 'Téléchargements ZTF', labelEn: 'ZTF Downloads', href: 'https://download.ztfministry.org/', logo: '/partners/partner4.png' },
     { label: 'ZTF Children', href: 'https://children.ztfministry.org/', logo: '/partners/partner6.png' },
 ];
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
+    const dict = getDictionary(locale);
     const year = new Date().getFullYear();
+
+    const NAV_LINKS = [
+        { label: dict.footer.nav.home, href: localePath(locale, '/') },
+        { label: dict.footer.nav.news, href: localePath(locale, '/rubrique/actualite') },
+        { label: dict.footer.nav.videos, href: localePath(locale, '/rubrique/videos') },
+        { label: dict.footer.nav.youth, href: localePath(locale, '/rubrique/mouvementdesjeunes') },
+        { label: dict.footer.nav.departments, href: localePath(locale, '/#departements') },
+    ];
+
+    const INFO_LINKS = [
+        { label: dict.footer.about, href: localePath(locale, '/page/qui-sommes-nous') },
+        { label: dict.footer.contact, href: localePath(locale, '/page/nous-ecrire') },
+        { label: dict.footer.terms, href: localePath(locale, '/page/cgu') },
+    ];
 
     return (
         <footer className="bg-brand-blue text-white mt-auto">
@@ -46,15 +49,14 @@ export const Footer: React.FC = () => {
                     {/* Marque + réseaux sociaux */}
                     <div>
                         <Link
-                            href="/"
-                            aria-label="CMFI Douala — Retour à l'accueil"
+                            href={localePath(locale, '/')}
+                            aria-label={dict.header.backHome}
                             className="inline-block bg-white rounded-sm px-4 py-2 mb-4"
                         >
                             <LogoName className="w-[10em]" />
                         </Link>
                         <p className="text-sm text-blue-100 leading-relaxed mb-5">
-                            Communauté Missionnaire Chrétienne Internationale — Province Spirituelle de Douala.
-                            Actualités, enseignements et vie de l&apos;Église.
+                            {dict.footer.description}
                         </p>
                         <div className="flex items-center gap-4">
                             <a href="https://web.facebook.com/Rtvcdoual" target="_blank" rel="noopener noreferrer"
@@ -79,7 +81,7 @@ export const Footer: React.FC = () => {
 
                     {/* Navigation + informations */}
                     <div>
-                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mb-4">Navigation</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mb-4">{dict.footer.navTitle}</h3>
                         <ul className="space-y-2 text-sm">
                             {NAV_LINKS.map((link) => (
                                 <li key={link.href}>
@@ -91,7 +93,7 @@ export const Footer: React.FC = () => {
                             ))}
                         </ul>
 
-                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mt-7 mb-4">Informations</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mt-7 mb-4">{dict.footer.infoTitle}</h3>
                         <ul className="space-y-2 text-sm">
                             {INFO_LINKS.map((link) => (
                                 <li key={link.href}>
@@ -106,13 +108,13 @@ export const Footer: React.FC = () => {
 
                     {/* Contact */}
                     <div>
-                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mb-4">Contact</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mb-4">{dict.footer.contactTitle}</h3>
                         <ul className="space-y-4 text-sm text-blue-50">
                             <li className="flex gap-2.5">
                                 <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-blue-300" aria-hidden="true" />
                                 <span>
-                                    Douala – Cameroun, Ndogsimbi,<br />
-                                    rue en pavé à 100 mètres du collège Bénédicte
+                                    {dict.footer.addressLine1}<br />
+                                    {dict.footer.addressLine2}
                                 </span>
                             </li>
                             <li className="flex gap-2.5">
@@ -125,7 +127,7 @@ export const Footer: React.FC = () => {
                                     ))}
                                     <a href="https://wa.me/237677551174" target="_blank" rel="noopener noreferrer"
                                        className="hover:text-white transition-colors">
-                                        WhatsApp : +237 677 551 174
+                                        {dict.footer.whatsapp}
                                     </a>
                                 </div>
                             </li>
@@ -144,50 +146,57 @@ export const Footer: React.FC = () => {
 
                     {/* Partenaires + newsletter */}
                     <div>
-                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mb-4">Nos partenaires</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mb-4">{dict.footer.partnersTitle}</h3>
                         <div className="grid grid-cols-2 gap-3">
-                            {PARTNERS.map((partner) => (
-                                <a
-                                    key={partner.href}
-                                    href={partner.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    title={partner.label}
-                                    className={`flex items-center justify-center bg-white rounded-sm px-2 ${partner.wide ? 'col-span-2 h-14 p-3' : 'h-14'}`}
-                                >
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img
-                                        src={partner.logo}
-                                        alt={partner.label}
-                                        className={partner.wide ? 'max-h-8 w-auto object-contain' : 'max-h-10 w-auto object-contain'}
-                                    />
-                                </a>
-                            ))}
+                            {PARTNERS.map((partner) => {
+                                const partnerLabel = locale === 'en' && partner.labelEn ? partner.labelEn : partner.label;
+                                return (
+                                    <a
+                                        key={partner.href}
+                                        href={partner.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={partnerLabel}
+                                        className={`flex items-center justify-center bg-white rounded-sm px-2 ${partner.wide ? 'col-span-2 h-14 p-3' : 'h-14'}`}
+                                    >
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={partner.logo}
+                                            alt={partnerLabel}
+                                            className={partner.wide ? 'max-h-8 w-auto object-contain' : 'max-h-10 w-auto object-contain'}
+                                        />
+                                    </a>
+                                );
+                            })}
                         </div>
 
-                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mt-7 mb-3">Newsletter</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-200 mt-7 mb-3">{dict.footer.newsletterTitle}</h3>
                         <p className="text-sm text-blue-100 mb-3">
-                            Recevez les actualités de la CMFI Douala par e-mail.
+                            {dict.footer.newsletterText}
                         </p>
                         <a
                             href="mailto:contact@cmfidouala.com?subject=Abonnement%20%C3%A0%20la%20newsletter"
                             className="inline-block bg-white text-brand-blue text-sm font-bold px-4 py-2 rounded-sm hover:bg-blue-50 transition-colors"
                         >
-                            S&apos;abonner
+                            {dict.footer.subscribe}
                         </a>
                     </div>
                 </div>
 
                 <div className="mt-10 pt-6 border-t border-white/20 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-blue-100">
                     <div>
-                        &copy; {year} CMFI Douala — Tous droits réservés
+                        &copy; {year} {dict.footer.rights}
                     </div>
                     <div className="flex flex-wrap justify-center gap-6">
-                        <Link href="/page/politique-de-confidentialite" className="hover:text-white transition-colors">
-                            Politique de confidentialité
+                        <Link href={localePath(locale, '/page/politique-de-confidentialite')} className="hover:text-white transition-colors">
+                            {dict.footer.privacy}
                         </Link>
-                        <Link href="/page/cgu" className="hover:text-white transition-colors">CGU</Link>
-                        <Link href="/page/nous-ecrire" className="hover:text-white transition-colors">Nous écrire</Link>
+                        <Link href={localePath(locale, '/page/cgu')} className="hover:text-white transition-colors">
+                            {dict.footer.terms}
+                        </Link>
+                        <Link href={localePath(locale, '/page/nous-ecrire')} className="hover:text-white transition-colors">
+                            {dict.footer.contact}
+                        </Link>
                     </div>
                 </div>
             </div>

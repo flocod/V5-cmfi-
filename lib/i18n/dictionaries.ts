@@ -1,0 +1,232 @@
+import type { Locale } from './config';
+
+/**
+ * Dictionnaires d'interface (fr / en).
+ * Le contenu éditorial (articles, pages) provient de Ghost et n'est pas traduit ici.
+ */
+const fr = {
+    meta: {
+        title: 'CMFI Douala | La Province Spirituelle de Douala',
+        description:
+            "Toute l'actualité de la Communauté Missionnaire Chrétienne Internationale de Douala : cultes, croisades, programmes, témoignages et enseignements.",
+    },
+    common: {
+        home: 'Accueil',
+        by: 'Par',
+        readingTime: '{n} min de lecture',
+        videoTag: 'Vidéo',
+    },
+    header: {
+        frontPage: 'La une',
+        live: 'En continue',
+        videos: 'Videos',
+        departments: 'Departement',
+        listenRvc: 'Écouter les radios RVC en direct',
+        backHome: "CMFI Douala — Retour à l'accueil",
+        switchLanguage: 'Passer en anglais',
+        theme: {
+            label: 'Thème : {mode} — changer (clair / sombre / système)',
+            modes: { light: 'clair', dark: 'sombre', system: 'système (appareil)' },
+        },
+    },
+    ticker: { label: 'En continue' },
+    home: {
+        featuredTag: 'À LA UNE',
+        selection: 'Notre Selection',
+        watch: 'À voir',
+        youth: 'Ministère des jeunes',
+        moreByDepartment: "Plus d'actualité par département",
+        compilations: 'Nos Compilations',
+        testimonials: 'Nos témoignages',
+        health: 'Santé',
+    },
+    cards: { compilationOf: 'Une compilation de {count} articles' },
+    article: { notFound: 'Article introuvable', related: 'À lire aussi' },
+    rubrique: {
+        label: 'Rubrique',
+        notFound: 'Rubrique introuvable',
+        metaDescription: "Toute l'actualité de la rubrique {name} — CMFI Douala.",
+        empty: 'Aucun article dans cette rubrique pour le moment.',
+        previous: 'Précédent',
+        next: 'Suivant',
+        pageOf: 'Page {page} / {pages}',
+    },
+    page: { notFound: 'Page introuvable' },
+    notFound: {
+        title: 'Page introuvable',
+        text: "La page que vous cherchez n'existe pas ou a été déplacée.",
+        home: "Retour à l'accueil",
+    },
+    footer: {
+        description:
+            "Communauté Missionnaire Chrétienne Internationale — Province Spirituelle de Douala. Actualités, enseignements et vie de l'Église.",
+        navTitle: 'Navigation',
+        nav: { home: 'Accueil', news: 'Actualités', videos: 'Vidéos', youth: 'Mouvement des jeunes', departments: 'Départements' },
+        infoTitle: 'Informations',
+        about: 'Qui sommes-nous ?',
+        contact: 'Nous écrire',
+        terms: 'CGU',
+        contactTitle: 'Contact',
+        addressLine1: 'Douala – Cameroun, Ndogsimbi,',
+        addressLine2: 'rue en pavé à 100 mètres du collège Bénédicte',
+        whatsapp: 'WhatsApp : +237 677 551 174',
+        partnersTitle: 'Nos partenaires',
+        newsletterTitle: 'Newsletter',
+        newsletterText: 'Recevez les actualités de la CMFI Douala par e-mail.',
+        subscribe: "S'abonner",
+        privacy: 'Politique de confidentialité',
+        rights: 'CMFI Douala — Tous droits réservés',
+    },
+    radio: {
+        panelTitle: 'Radios RVC — En direct',
+        closePanel: 'Fermer le panneau des radios',
+        continues: 'Le son continue pendant votre navigation sur le site.',
+        live: 'En direct',
+        paused: 'En pause',
+        error: 'Flux momentanément indisponible',
+        errorHint: '{error} — réessayez avec le bouton lecture.',
+        pause: 'Mettre en pause',
+        play: 'Lancer la lecture',
+        mute: 'Couper le son',
+        unmute: 'Activer le son',
+        volume: 'Volume de la radio',
+        stop: 'Arrêter la radio',
+    },
+    appearance: { title: 'Apparence', group: "Thème d'affichage", light: 'Clair', dark: 'Sombre', system: 'Système' },
+    menu: {
+        videoTeaserTitle: "L'actu en vidéo",
+        videoTeaserText: 'Retrouvez tous nos reportages et analyses en format vidéo.',
+        seeAllVideos: 'VOIR TOUTES LES VIDÉOS',
+        /** Traduction des libellés du menu mobile (clé = libellé français d'origine). */
+        labels: {} as Record<string, string>,
+    },
+};
+
+export type Dictionary = typeof fr;
+
+const en: Dictionary = {
+    meta: {
+        title: 'CMFI Douala | The Spiritual Province of Douala',
+        description:
+            'All the news from the Christian Missionary Fellowship International of Douala: services, crusades, programmes, testimonies and teachings.',
+    },
+    common: {
+        home: 'Home',
+        by: 'By',
+        readingTime: '{n} min read',
+        videoTag: 'Video',
+    },
+    header: {
+        frontPage: 'Headlines',
+        live: 'Live',
+        videos: 'Videos',
+        departments: 'Departments',
+        listenRvc: 'Listen to RVC radio live',
+        backHome: 'CMFI Douala — Back to home',
+        switchLanguage: 'Switch to French',
+        theme: {
+            label: 'Theme: {mode} — change (light / dark / system)',
+            modes: { light: 'light', dark: 'dark', system: 'system (device)' },
+        },
+    },
+    ticker: { label: 'Live' },
+    home: {
+        featuredTag: 'TOP STORY',
+        selection: 'Our Selection',
+        watch: 'Watch',
+        youth: 'Youth Ministry',
+        moreByDepartment: 'More news by department',
+        compilations: 'Our Compilations',
+        testimonials: 'Testimonies',
+        health: 'Health',
+    },
+    cards: { compilationOf: 'A compilation of {count} articles' },
+    article: { notFound: 'Article not found', related: 'Read next' },
+    rubrique: {
+        label: 'Section',
+        notFound: 'Section not found',
+        metaDescription: 'All news from the {name} section — CMFI Douala.',
+        empty: 'No articles in this section yet.',
+        previous: 'Previous',
+        next: 'Next',
+        pageOf: 'Page {page} / {pages}',
+    },
+    page: { notFound: 'Page not found' },
+    notFound: {
+        title: 'Page not found',
+        text: "The page you are looking for doesn't exist or has been moved.",
+        home: 'Back to home',
+    },
+    footer: {
+        description:
+            'Christian Missionary Fellowship International — Douala Spiritual Province. News, teachings and church life.',
+        navTitle: 'Navigation',
+        nav: { home: 'Home', news: 'News', videos: 'Videos', youth: 'Youth Movement', departments: 'Departments' },
+        infoTitle: 'Information',
+        about: 'About us',
+        contact: 'Contact us',
+        terms: 'Terms of use',
+        contactTitle: 'Contact',
+        addressLine1: 'Douala – Cameroon, Ndogsimbi,',
+        addressLine2: 'paved street, 100 metres from Collège Bénédicte',
+        whatsapp: 'WhatsApp: +237 677 551 174',
+        partnersTitle: 'Our partners',
+        newsletterTitle: 'Newsletter',
+        newsletterText: 'Get CMFI Douala news by email.',
+        subscribe: 'Subscribe',
+        privacy: 'Privacy policy',
+        rights: 'CMFI Douala — All rights reserved',
+    },
+    radio: {
+        panelTitle: 'RVC Radio — Live',
+        closePanel: 'Close the radio panel',
+        continues: 'Playback continues while you browse the site.',
+        live: 'Live',
+        paused: 'Paused',
+        error: 'Stream temporarily unavailable',
+        errorHint: '{error} — please try again with the play button.',
+        pause: 'Pause',
+        play: 'Play',
+        mute: 'Mute',
+        unmute: 'Unmute',
+        volume: 'Radio volume',
+        stop: 'Stop radio',
+    },
+    appearance: { title: 'Appearance', group: 'Display theme', light: 'Light', dark: 'Dark', system: 'System' },
+    menu: {
+        videoTeaserTitle: 'News in video',
+        videoTeaserText: 'Watch all our reports and analyses in video format.',
+        seeAllVideos: 'SEE ALL VIDEOS',
+        labels: {
+            'À LA UNE': 'TOP STORIES',
+            'Blog & Articles': 'Blog & Articles',
+            'DÉPARTEMENTS & INSTITUTIONS': 'DEPARTMENTS & INSTITUTIONS',
+            'Formation (Training)': 'Training',
+            'Prière & Jeûne': 'Prayer & Fasting',
+            'Œuvres de Miséricorde': 'Works of Mercy',
+            'Institutions Académiques': 'Academic Institutions',
+            'Jeunesse & Étudiants': 'Youth & Students',
+            'MÉDIAS & RESSOURCES': 'MEDIA & RESOURCES',
+            'Radio (RVC)': 'Radio (RVC)',
+            'Livres (CPH / ZTF Books)': 'Books (CPH / ZTF Books)',
+            'Audio-Visuel': 'Audio-Visual',
+            'À PROPOS (WHO WE ARE)': 'ABOUT (WHO WE ARE)',
+            'Notre Vision': 'Our Vision',
+            'Notre But': 'Our Goal',
+            'Notre Mission': 'Our Mission',
+            'Notre Ministère': 'Our Ministry',
+            'Notre Histoire': 'Our History',
+            'Le Fondateur (ZTF)': 'The Founder (ZTF)',
+            'EXPLORER': 'EXPLORE',
+            'Nations': 'Nations',
+            'Événements (PFC)': 'Events (PFC)',
+            'Contact': 'Contact',
+        },
+    },
+};
+
+const DICTIONARIES: Record<Locale, Dictionary> = { fr, en };
+
+export function getDictionary(locale: Locale): Dictionary {
+    return DICTIONARIES[locale] ?? fr;
+}

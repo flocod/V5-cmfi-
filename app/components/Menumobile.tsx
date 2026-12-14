@@ -6,6 +6,8 @@ import { Menu, X, Search, User, PlayCircle, ChevronRight, Sun, Moon, Monitor } f
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useThemeStore } from "@/app/store/useThemeStore";
+import { localePath, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 // --- TYPES & DATA ---
 
 type MenuItem = {
@@ -319,13 +321,15 @@ const listItem = {
 };
 
 const THEME_OPTIONS = [
-    { value: "light" as const, label: "Clair", icon: Sun },
-    { value: "dark" as const, label: "Sombre", icon: Moon },
-    { value: "system" as const, label: "Système", icon: Monitor },
+    { value: "light" as const, icon: Sun },
+    { value: "dark" as const, icon: Moon },
+    { value: "system" as const, icon: Monitor },
 ];
 
-export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean; onClose: () => void; locale: Locale }) => {
     const { theme, setTheme } = useThemeStore();
+    const dict = getDictionary(locale);
+    const itemLabel = (item: { label: string }) => dict.menu.labels[item.label] ?? item.label;
     return (
         <AnimatePresence>
             {isOpen && (
@@ -353,14 +357,14 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                 >
                                     {item.isHeader ? (
                                         <h3 className="font-bold text-xl uppercase tracking-wider inline-block">
-                                            {item.label}
+                                            {itemLabel(item)}
                                         </h3>
                                     ) : (
                                         <Link
-                                            href={item.href ?? "#"}
+                                            href={item.href ? localePath(locale, item.href) : "#"}
                                             className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
                                         >
-                                            <span>{item.label}</span>
+                                            <span>{itemLabel(item)}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         </Link>
                                     )}
@@ -383,14 +387,14 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                 >
                                     {item.isHeader ? (
                                         <h3 className="font-bold text-xl uppercase tracking-wider inline-block">
-                                            {item.label}
+                                            {itemLabel(item)}
                                         </h3>
                                     ) : (
                                         <Link
-                                            href={item.href ?? "#"}
+                                            href={item.href ? localePath(locale, item.href) : "#"}
                                             className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
                                         >
-                                            <span>{item.label}</span>
+                                            <span>{itemLabel(item)}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         </Link>
                                     )}
@@ -406,9 +410,9 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                             animate="show"
                         >
                             <h3 className="font-bold text-xl uppercase tracking-wider inline-block mb-3">
-                                Apparence
+                                {dict.appearance.title}
                             </h3>
-                            <div role="group" aria-label="Thème d'affichage" className="grid grid-cols-3 gap-2">
+                            <div role="group" aria-label={dict.appearance.group} className="grid grid-cols-3 gap-2">
                                 {THEME_OPTIONS.map((opt) => {
                                     const Icon = opt.icon;
                                     const active = theme === opt.value;
@@ -425,7 +429,7 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                                             }`}
                                         >
                                             <Icon className="w-5 h-5" aria-hidden="true" />
-                                            {opt.label}
+                                            {dict.appearance[opt.value]}
                                         </button>
                                     );
                                 })}
@@ -441,13 +445,13 @@ export const NavigationOverlay = ({ isOpen, onClose }: { isOpen: boolean; onClos
                         >
                             <div className="flex items-center gap-2 mb-2 text-white font-bold text-lg uppercase">
                                 <PlayCircle className="w-5 h-5" />
-                                L&apos;actu en vidéo
+                                {dict.menu.videoTeaserTitle}
                             </div>
                             <p className="text-lg font-georgia leading-[1em] text-gray-300">
-                                Retrouvez tous nos reportages et analyses en format vidéo.
+                                {dict.menu.videoTeaserText}
                             </p>
-                            <Link href="/rubrique/videos" className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center">
-                                VOIR TOUTES LES VIDÉOS
+                            <Link href={localePath(locale, "/rubrique/videos")} className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center">
+                                {dict.menu.seeAllVideos}
                             </Link>
                         </motion.div>
                     </div>
@@ -489,7 +493,7 @@ export default function MenuMobile() {
                     </button>
                 </div>
 
-                <NavigationOverlay isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+                <NavigationOverlay isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} locale="fr" />
 
             </div>
         </div>

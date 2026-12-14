@@ -7,26 +7,36 @@ import { Footer } from '@/app/components/blog/Footer';
 import { StandardCard } from '@/app/components/blog/Cards';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { getPosts, getTagBySlug, postToNewsItem } from '@/lib/ghost';
+import { isLocale, t, type Locale } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
 interface Props {
-    params: Promise<{ slug: string }>;
+    params: Promise<{ locale: string; slug: string }>;
     searchParams: Promise<{ page?: string }>;
 }
 
 const PAGE_SIZE = 9;
 
+function resolveLocale(raw: string): Locale {
+    return isLocale(raw) ? raw : 'fr';
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { slug } = await params;
+    const { locale: rawLocale, slug } = await params;
+    const locale = resolveLocale(rawLocale);
+    const dict = getDictionary(locale);
     const tag = await getTagBySlug(slug);
-    if (!tag) return { title: 'Rubrique introuvable' };
+    if (!tag) return { title: dict.rubrique.notFound };
     return {
         title: tag.name,
-        description: tag.description || `Toute l'actualité de la rubrique ${tag.name} — CMFI Douala.`,
+        description: tag.description || t(dict.rubrique.metaDescription, { name: tag.name }),
     };
 }
 
 export default async function RubriquePage({ params, searchParams }: Props) {
-    const { slug } = await params;
+    const { locale: rawLocale, slug } = await params;
+    const locale = resolveLocale(rawLocale);
+    const dict = getDictionary(locale);
     const { page: pageParam } = await searchParams;
     const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
 
@@ -45,15 +55,15 @@ export default async function RubriquePage({ params, searchParams }: Props) {
 
     return (
         <div className="min-h-screen flex flex-col bg-background">
-            <Header />
+            <Header locale={locale} />
             <main className="grow">
                 <section className="bg-brand-blue text-white py-10 mb-8">
                     <div className="container mx-auto px-4">
                         <Breadcrumb
                             tone="onDark"
-                            items={[{ label: 'Accueil', href: '/' }, { label: tag.name }]}
+                            items={[{ label: dict.common.home, href: `/${locale}` }, { label: tag.name }]}
                         />
-                        <p className="text-xs uppercase tracking-widest text-blue-200 font-bold mb-2">Rubrique</p>
+                        <p className="text-xs uppercase tracking-widest text-blue-200 font-bold mb-2">{dict.rubrique.label}</p>
                         <h1 className="text-3xl md:text-5xl font-degular font-bold">{tag.name}</h1>
                         {tag.description && <p className="text-blue-100 mt-2 max-w-2xl">{tag.description}</p>}
                     </div>
@@ -61,11 +71,11 @@ export default async function RubriquePage({ params, searchParams }: Props) {
 
                 <section className="container mx-auto px-4 pb-12">
                     {posts.length === 0 ? (
-                        <p className="text-gray-500 dark:text-gray-400 italic">Aucun article dans cette rubrique pour le moment.</p>
+                        <p className="text-gray-500 dark:text-gray-400 italic">{dict.rubrique.empty}</p>
                     ) : (
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                             {posts.map((p) => (
-                                <StandardCard key={p.id} item={postToNewsItem(p)} />
+                                <StandardCard key={p.id} item={postToNewsItem(p, locale)} />
                             ))}
                         </div>
                     )}
@@ -73,25 +83,25 @@ export default async function RubriquePage({ params, searchParams }: Props) {
                     {pagination && pagination.pages > 1 && (
                         <div className="flex items-center justify-center gap-4 mt-10">
                             {pagination.prev ? (
-                                <Link href={`/rubrique/${slug}?page=${pagination.prev}`}
+                                <Link href={`/${locale}/rubrique/${slug}?page=${pagination.prev}`}
                                    className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
-                                    Précédent
+                                    {dict.rubrique.previous}
                                 </Link>
                             ) : null}
                             <span className="text-sm text-gray-400 font-medium">
-                                Page {pagination.page} / {pagination.pages}
+                                {t(dict.rubrique.pageOf, { page: pagination.page, pages: pagination.pages })}
                             </span>
                             {pagination.next ? (
-                                <Link href={`/rubrique/${slug}?page=${pagination.next}`}
+                                <Link href={`/${locale}/rubrique/${slug}?page=${pagination.next}`}
                                    className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
-                                    Suivant
+                                    {dict.rubrique.next}
                                 </Link>
                             ) : null}
                         </div>
                     )}
                 </section>
             </main>
-            <Footer />
+            <Footer locale={locale} />
         </div>
     );
 }

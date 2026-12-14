@@ -3,6 +3,8 @@
  * Utilisé exclusivement côté serveur (Server Components d'app/).
  */
 import type { CompilationItem, NewsItem, TickerItem, VideoItem } from '@/app/types';
+import type { Locale } from './i18n/config';
+import { getDictionary } from './i18n/dictionaries';
 
 export const GHOST_URL = (process.env.GHOST_API_URL ?? 'https://cms.cmfidouala.com').replace(/\/+$/, '');
 const CONTENT_KEY = process.env.GHOST_CONTENT_API_KEY ?? '';
@@ -214,62 +216,67 @@ export function stripHtml(value: string | null | undefined): string {
     return (value ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function formatDateFR(iso: string | null | undefined): string {
+export function formatDate(iso: string | null | undefined, locale: Locale = 'fr'): string {
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
-    const date = d.toLocaleDateString('fr-FR', {
+    const intlLocale = locale === 'en' ? 'en-GB' : 'fr-FR';
+    const date = d.toLocaleDateString(intlLocale, {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Douala',
     });
     const time = d
-        .toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' })
-        .replace(':', 'h');
+        .toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' })
+        .replace(':', locale === 'fr' ? 'h' : ':');
     return `${date.charAt(0).toUpperCase()}${date.slice(1)}, ${time}`;
 }
 
-export function formatTimeFR(iso: string | null | undefined): string {
+export function formatTime(iso: string | null | undefined, locale: Locale = 'fr'): string {
     if (!iso) return '';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
     return d
-        .toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' })
-        .replace(':', 'h');
+        .toLocaleTimeString(locale === 'en' ? 'en-GB' : 'fr-FR', {
+            hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala',
+        })
+        .replace(':', locale === 'fr' ? 'h' : ':');
 }
 
-// --- Adaptateurs vers les modèles d'interface ---
+// --- Adaptateurs vers les modèles d'interface (localisés) ---
 
-export function postToNewsItem(p: GhostPost): NewsItem {
+export function postToNewsItem(p: GhostPost, locale: Locale = 'fr'): NewsItem {
+    const dict = getDictionary(locale);
     return {
         id: p.id,
         title: p.title,
         image: absoluteImage(p.feature_image) || FALLBACK_IMAGE(p.slug),
-        tag: p.primary_tag?.name ?? 'Actualité',
+        tag: p.primary_tag?.name ?? (locale === 'en' ? 'News' : 'Actualité'),
         tagColor: p.primary_tag?.slug === 'temoignages' ? 'orange' : 'blue',
-        date: formatDateFR(p.published_at),
-        author: p.primary_author ? `Par ${p.primary_author.name}` : undefined,
-        href: `/article/${p.slug}`,
+        date: formatDate(p.published_at, locale),
+        author: p.primary_author ? `${dict.common.by} ${p.primary_author.name}` : undefined,
+        href: `/${locale}/article/${p.slug}`,
     };
 }
 
-export function postToVideoItem(p: GhostPost): VideoItem {
+export function postToVideoItem(p: GhostPost, locale: Locale = 'fr'): VideoItem {
+    const dict = getDictionary(locale);
     return {
         id: p.id,
         title: p.title,
         image: absoluteImage(p.feature_image) || FALLBACK_IMAGE(`video-${p.slug}`),
-        tag: p.primary_tag?.name ?? 'Vidéo',
-        href: `/article/${p.slug}`,
+        tag: p.primary_tag?.name ?? dict.common.videoTag,
+        href: `/${locale}/article/${p.slug}`,
     };
 }
 
-export function postToTickerItem(p: GhostPost): TickerItem {
+export function postToTickerItem(p: GhostPost, locale: Locale = 'fr'): TickerItem {
     return {
-        time: formatTimeFR(p.published_at),
+        time: formatTime(p.published_at, locale),
         text: p.title,
-        href: `/article/${p.slug}`,
+        href: `/${locale}/article/${p.slug}`,
     };
 }
 
-export function tagToCompilationItem(t: GhostTag, latestPostImage?: string | null): CompilationItem {
+export function tagToCompilationItem(t: GhostTag, latestPostImage?: string | null, locale: Locale = 'fr'): CompilationItem {
     return {
         id: t.id,
         title: t.name,
@@ -277,6 +284,6 @@ export function tagToCompilationItem(t: GhostTag, latestPostImage?: string | nul
         image: absoluteImage(latestPostImage) || absoluteImage(t.feature_image) || FALLBACK_IMAGE(`tag-${t.slug}`),
         tag: 'Compilation',
         articleCount: t.count?.posts ?? 0,
-        href: `/rubrique/${t.slug}`,
+        href: `/${locale}/rubrique/${t.slug}`,
     };
 }

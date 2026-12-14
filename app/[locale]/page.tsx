@@ -1,11 +1,11 @@
 import React from 'react';
-import { Header } from './components/blog/Header';
-import { Footer } from './components/blog/Footer';
-import { Hero } from './components/blog/Hero';
-import { BreakingNews } from './components/blog/BreakingNews';
-import { SectionHeader } from './components/blog/SectionHeader';
-import { StandardCard, VideoCard, OverlayCard, UrgentCard } from './components/blog/Cards';
-import { DepartmentPills } from './components/blog/DepartementPills';
+import { Header } from '@/app/components/blog/Header';
+import { Footer } from '@/app/components/blog/Footer';
+import { Hero } from '@/app/components/blog/Hero';
+import { BreakingNews } from '@/app/components/blog/BreakingNews';
+import { SectionHeader } from '@/app/components/blog/SectionHeader';
+import { StandardCard, VideoCard, OverlayCard, UrgentCard } from '@/app/components/blog/Cards';
+import { DepartmentPills } from '@/app/components/blog/DepartementPills';
 import {
   SELECTION_DATA,
   VIDEO_DATA,
@@ -32,6 +32,8 @@ import {
   stripHtml,
   tagToCompilationItem,
 } from '@/lib/ghost';
+import { isLocale, localePath, type Locale } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
 /** Requête Ghost avec repli sur le contenu de démonstration du repo. */
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
@@ -44,7 +46,11 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 
 const EXCLUDED_TAG_SLUGS = new Set(['videos', 'selection', 'en-continue', 'sante', 'temoignages', 'mouvementdesjeunes']);
 
-export default async function App() {
+export default async function App({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : 'fr';
+  const dict = getDictionary(locale);
+
   const [heroPost, latest, selectionPosts, videoPosts, youthPosts, testimonialPosts, healthPosts, tags] =
     await Promise.all([
       safe<GhostPost | null>(() => getFeaturedPost(), null),
@@ -62,29 +68,29 @@ export default async function App() {
         title: heroPost.title,
         description: stripHtml(heroPost.custom_excerpt || heroPost.excerpt),
         image: absoluteImage(heroPost.feature_image) || '/logo.svg',
-        tag: 'À LA UNE',
-        href: `/article/${heroPost.slug}`,
+        tag: dict.home.featuredTag,
+        href: `/${locale}/article/${heroPost.slug}`,
       }
-    : { ...HERO_DATA, href: '#' };
+    : { ...HERO_DATA, tag: dict.home.featuredTag, href: '#' };
 
   // Ghost joignable ? Si oui, on n'affiche JAMAIS le contenu de démo : les sections
   // sans article tagué sont masquées. Le repli démo ne sert que si l'API est injoignable.
   const ghostOnline = latest.length > 0;
 
-  const tickerItems = ghostOnline ? latest.slice(0, 5).map(postToTickerItem) : TICKER_DATA;
+  const tickerItems = ghostOnline ? latest.slice(0, 5).map((p) => postToTickerItem(p, locale)) : TICKER_DATA;
   const selection = selectionPosts.length
-    ? selectionPosts.map(postToNewsItem)
+    ? selectionPosts.map((p) => postToNewsItem(p, locale))
     : ghostOnline
-      ? latest.slice(0, 3).map(postToNewsItem)
+      ? latest.slice(0, 3).map((p) => postToNewsItem(p, locale))
       : SELECTION_DATA;
-  const videos = videoPosts.length ? videoPosts.map(postToVideoItem) : ghostOnline ? [] : VIDEO_DATA;
-  const youth = youthPosts.length ? youthPosts.map(postToNewsItem) : ghostOnline ? [] : YOUTH_MINISTRY_DATA;
+  const videos = videoPosts.length ? videoPosts.map((p) => postToVideoItem(p, locale)) : ghostOnline ? [] : VIDEO_DATA;
+  const youth = youthPosts.length ? youthPosts.map((p) => postToNewsItem(p, locale)) : ghostOnline ? [] : YOUTH_MINISTRY_DATA;
   const testimonials = testimonialPosts.length
-    ? testimonialPosts.map(postToNewsItem)
+    ? testimonialPosts.map((p) => postToNewsItem(p, locale))
     : ghostOnline
       ? []
       : TESTIMONIALS_DATA;
-  const health = healthPosts.length ? healthPosts.map(postToNewsItem) : ghostOnline ? [] : HEALTH_DATA;
+  const health = healthPosts.length ? healthPosts.map((p) => postToNewsItem(p, locale)) : ghostOnline ? [] : HEALTH_DATA;
 
   const publicTags = tags.filter((t) => !EXCLUDED_TAG_SLUGS.has(t.slug));
   const compilationTags = publicTags
@@ -93,30 +99,30 @@ export default async function App() {
     .slice(0, 3);
   const compilationLatestPosts = await Promise.all(compilationTags.map((t) => getLatestPostByTag(t.slug)));
   const compilations = compilationTags.length
-    ? compilationTags.map((t, i) => tagToCompilationItem(t, compilationLatestPosts[i]?.feature_image))
+    ? compilationTags.map((t, i) => tagToCompilationItem(t, compilationLatestPosts[i]?.feature_image, locale))
     : ghostOnline
       ? []
       : COMPILATIONS_DATA;
   const departments = publicTags.length
-    ? publicTags.slice(0, 10).map((t) => ({ name: t.name, href: `/rubrique/${t.slug}` }))
+    ? publicTags.slice(0, 10).map((t) => ({ name: t.name, href: `/${locale}/rubrique/${t.slug}` }))
     : ghostOnline
       ? []
       : DEPARTMENTS.map((name) => ({ name }));
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <Header />
+      <Header locale={locale} />
 
       <main className="grow">
         {/* Hero Section */}
         <Hero {...hero} />
 
         {/* Ticker */}
-        <BreakingNews items={tickerItems} />
+        <BreakingNews items={tickerItems} label={dict.ticker.label} />
 
         {/* Notre Selection */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <h2 className="text-3xl font-serif font-bold mb-6 text-gray-900 dark:text-gray-100">Notre Selection</h2>
+          <h2 className="text-3xl font-serif font-bold mb-6 text-gray-900 dark:text-gray-100">{dict.home.selection}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {selection.map((item) => (
               <StandardCard key={item.id} item={item} />
@@ -128,7 +134,7 @@ export default async function App() {
         {videos.length > 0 && (
           <section className="bg-gray-50 dark:bg-neutral-900/60 py-8 md:py-12">
             <div className="container mx-auto px-4">
-              <SectionHeader title="À voir" href="/rubrique/videos" />
+              <SectionHeader title={dict.home.watch} href={`/${locale}/rubrique/videos`} />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {videos.map((item) => (
                   <VideoCard key={item.id} item={item} />
@@ -140,7 +146,7 @@ export default async function App() {
 
         {/* Ministère des Jeunes */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <SectionHeader title="Ministère des jeunes" href="/rubrique/mouvementdesjeunes" />
+          <SectionHeader title={dict.home.youth} href={`/${locale}/rubrique/mouvementdesjeunes`} />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             {youth.map((item) => (
               <StandardCard key={item.id} item={item} />
@@ -149,7 +155,7 @@ export default async function App() {
 
           {departments.length > 0 && (
             <div id="departements" className="scroll-mt-20 bg-blue-50 dark:bg-neutral-900 p-6 rounded-lg mt-8">
-              <h3 className="text-sm uppercase text-gray-500 dark:text-gray-400 font-semibold mb-4">Plus d&apos;actualité par département</h3>
+              <h3 className="text-sm uppercase text-gray-500 dark:text-gray-400 font-semibold mb-4">{dict.home.moreByDepartment}</h3>
               <DepartmentPills departments={departments} />
             </div>
           )}
@@ -158,10 +164,10 @@ export default async function App() {
         {/* Nos Compilations */}
         {compilations.length > 0 && (
           <section id="compilations" className="scroll-mt-20 container mx-auto px-4 py-8 md:py-12">
-            <SectionHeader title="Nos Compilations" href="#" />
+            <SectionHeader title={dict.home.compilations} href="#" />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {compilations.map((item) => (
-                <OverlayCard key={item.id} item={item} type="compilation" />
+                <OverlayCard key={item.id} item={item} type="compilation" locale={locale} />
               ))}
             </div>
           </section>
@@ -170,7 +176,7 @@ export default async function App() {
         {/* Nos Témoignages */}
         {testimonials.length > 0 && (
           <section className="container mx-auto px-4 py-8 md:py-12">
-            <SectionHeader title="Nos témoignages" href="/rubrique/temoignages" />
+            <SectionHeader title={dict.home.testimonials} href={`/${locale}/rubrique/temoignages`} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {testimonials.map((item) => (
                 <OverlayCard key={item.id} item={item} type="testimonial" />
@@ -182,7 +188,7 @@ export default async function App() {
         {/* Santé */}
         {health.length > 0 && (
           <section className="container mx-auto px-4 py-8 md:py-12">
-            <SectionHeader title="Santé" href="/rubrique/sante" />
+            <SectionHeader title={dict.home.health} href={`/${locale}/rubrique/sante`} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {health.map((item) => (
                 <StandardCard key={item.id} item={item} />
@@ -201,7 +207,7 @@ export default async function App() {
         </section>
       </main>
 
-      <Footer />
+      <Footer locale={locale} />
     </div>
   );
 }

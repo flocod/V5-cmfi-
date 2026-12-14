@@ -2,19 +2,26 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { Separator } from "@/components/ui/separator"
 import LogoName from '../LogoName';
-import MenuMobile, { NavigationOverlay } from '../Menumobile';
+import { NavigationOverlay } from '../Menumobile';
 import { useThemeStore } from '@/app/store/useThemeStore';
 import { useRadio } from '@/app/components/radio/RadioProvider';
+import { localePath, switchLocalePath, t, type Locale } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
-export const Header: React.FC = () => {
+export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const { theme, cycleTheme } = useThemeStore();
     const { togglePanel, panelOpen, isPlaying } = useRadio();
-
-    const themeLabel = theme === 'light' ? 'clair' : theme === 'dark' ? 'sombre' : 'système (appareil)';
+    const dict = getDictionary(locale);
+    const pathname = usePathname();
+    const otherLocale: Locale = locale === 'fr' ? 'en' : 'fr';
+    const switchHref = switchLocalePath(pathname || '/', otherLocale);
+    const themeLabel = dict.header.theme.modes[theme];
+    const themeAria = t(dict.header.theme.label, { mode: themeLabel });
 
     return (
         <header className="w-full select-none font-degular bg-background border-b border-border sticky top-0 z-50">
@@ -25,15 +32,15 @@ export const Header: React.FC = () => {
                 <div className='flex justify-between gap-15'>
 
                     {/* Logo (cliquable : retour à l'accueil) */}
-                    <Link href="/" aria-label="CMFI Douala — Retour à l'accueil" className="inline-flex items-center">
+                    <Link href={localePath(locale, '/')} aria-label={dict.header.backHome} className="inline-flex items-center">
                         <LogoName className='w-[10em] dark:brightness-0 dark:invert' />
                     </Link>
                     {/* Desktop Menu */}
                     <nav className=" max-[1100px]:hidden  font-medium flex items-center uppercase space-x-8 text-md degular tracking-wide text-gray-700 dark:text-gray-300 ">
-                        <Link href="/" className="text-brand-blue dark:text-blue-400 hover:text-accent dark:hover:text-blue-300">La une</Link>
-                        <Link href="/rubrique/actualite" className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">En continue</Link>
-                        <Link href="/rubrique/videos" className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">Videos</Link>
-                        <Link href="/#departements" className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">Departement</Link>
+                        <Link href={localePath(locale, '/')} className="text-brand-blue dark:text-blue-400 hover:text-accent dark:hover:text-blue-300">{dict.header.frontPage}</Link>
+                        <Link href={localePath(locale, '/rubrique/actualite')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">{dict.header.live}</Link>
+                        <Link href={localePath(locale, '/rubrique/videos')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">{dict.header.videos}</Link>
+                        <Link href={localePath(locale, '/#departements')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">{dict.header.departments}</Link>
                     </nav>
 
                 </div>
@@ -48,7 +55,7 @@ export const Header: React.FC = () => {
                             onClick={togglePanel}
                             aria-haspopup="dialog"
                             aria-expanded={panelOpen}
-                            aria-label="Écouter les radios RVC en direct"
+                            aria-label={dict.header.listenRvc}
                             className={`flex hover:text-accent dark:hover:text-blue-400 items-center justify-center gap-2 cursor-pointer ${panelOpen ? 'text-accent dark:text-blue-400' : ''}`}
                         >
                             <span className="relative">
@@ -61,17 +68,25 @@ export const Header: React.FC = () => {
                         </button>
                         <Separator className='bg-border h-full max-[380px]:hidden' decorative={true} orientation='vertical' />
 
-                        <div className="flex  hover:text-accent dark:hover:text-blue-400 items-center space-x-2 cursor-pointer max-[380px]:hidden">
+                        {/* Sélecteur de langue : bascule vers la même page dans l'autre langue */}
+                        <Link
+                            href={switchHref}
+                            aria-label={dict.header.switchLanguage}
+                            title={dict.header.switchLanguage}
+                            className="flex hover:text-accent dark:hover:text-blue-400 items-center space-x-1 cursor-pointer max-[380px]:hidden"
+                        >
                             <i className="fa-regular text-lg fa-globe"></i>
-                            <span>FR</span>
-                        </div>
+                            <span className={locale === 'fr' ? 'font-bold text-accent dark:text-blue-400' : 'opacity-60'}>FR</span>
+                            <span className="opacity-40">/</span>
+                            <span className={locale === 'en' ? 'font-bold text-accent dark:text-blue-400' : 'opacity-60'}>EN</span>
+                        </Link>
                         <Separator className='bg-border  h-full max-[600px]:hidden' decorative={true} orientation='vertical' />
                         <button
                             type="button"
                             onClick={cycleTheme}
                             suppressHydrationWarning
-                            aria-label={`Thème : ${themeLabel} — changer (clair / sombre / système)`}
-                            title={`Thème : ${themeLabel}`}
+                            aria-label={themeAria}
+                            title={themeAria}
                             className="flex hover:text-accent dark:hover:text-blue-400 items-center text-xl justify-center max-[600px]:hidden cursor-pointer"
                         >
                             {theme === 'light' ? (
@@ -90,40 +105,9 @@ export const Header: React.FC = () => {
                     </div>
                 </div>
 
-
-
-                {/* Mobile Menu Toggle */}
-                {/* <button
-                    className="md:hidden p-2"
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                >
-                    {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                </button> */}
             </div>
 
-            {/* Mobile Menu */}
-            {/* {isMobileMenuOpen && (
-                <div className="md:hidden bg-white border-t p-4 space-y-4 shadow-lg">
-                    <nav className="flex flex-col space-y-4 font-bold text-sm uppercase">
-                        <a href="#" className="text-brand-blue">La une</a>
-                        <a href="#" className="text-gray-700">En continue</a>
-                        <a href="#" className="text-gray-700">Videos</a>
-                        <a href="#" className="text-gray-700">Departement</a>
-                    </nav>
-                    <div className="pt-4 border-t flex items-center justify-between text-gray-600">
-                        <div className="flex items-center gap-2">
-                            <Radio size={16} /> <span>RVC Douala</span>
-                        </div>
-                        <div className="flex gap-4">
-                            <Facebook size={18} />
-                            <Youtube size={18} />
-                        </div>
-                    </div>
-                </div>
-            )} */}
-
-
-            <NavigationOverlay isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
+            <NavigationOverlay isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} locale={locale} />
         </header>
     );
 };

@@ -3,15 +3,16 @@ import { TickerItem } from '@/app/types';
 
 interface BreakingNewsProps {
     items: TickerItem[];
+    label: string;
 }
 
-export const BreakingNews: React.FC<BreakingNewsProps> = ({ items }) => {
+export const BreakingNews: React.FC<BreakingNewsProps> = ({ items, label }) => {
     return (
         <div className="w-full border-y border-gray-200 dark:border-neutral-800 bg-background">
             <div className="container mx-auto flex items-stretch">
                 {/* Label */}
                 <div className="bg-brand-red text-white px-4 py-3 text-xs font-bold uppercase whitespace-nowrap flex items-center z-10 shadow-md">
-                    En continue
+                    {label}
                 </div>
 
                 {/* Scrolling Content */}

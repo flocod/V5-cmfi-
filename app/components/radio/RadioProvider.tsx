@@ -11,6 +11,8 @@ import React, {
 } from 'react';
 import { Play, Pause, Loader2, X, Volume2, VolumeX, Signal } from 'lucide-react';
 import { RADIO_STATIONS, RadioStation } from '@/lib/radios';
+import { t, type Locale } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
 interface RadioContextValue {
     panelOpen: boolean;
@@ -38,7 +40,8 @@ export function useRadio(): RadioContextValue {
  * Monté dans le layout racine : l'élément <audio> survit aux navigations
  * côté client (next/link), donc le son continue pendant la navigation.
  */
-export function RadioProvider({ children }: { children: ReactNode }) {
+export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode; locale?: Locale }) {
+    const dict = getDictionary(locale);
     const audioRef = useRef<HTMLAudioElement>(null);
     const [panelOpen, setPanelOpen] = useState(false);
     const [currentId, setCurrentId] = useState<string | null>(null);
@@ -69,7 +72,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                     setIsLoading(true);
                     audio.play().catch(() => {
                         setIsLoading(false);
-                        setError('Flux momentanément indisponible');
+                        setError('stream');
                     });
                 } else {
                     audio.pause();
@@ -84,7 +87,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
             audio.load();
             audio.play().catch(() => {
                 setIsLoading(false);
-                setError('Flux momentanément indisponible');
+                setError('stream');
             });
         },
         [currentId],
@@ -101,7 +104,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
             setIsLoading(true);
             audio.play().catch(() => {
                 setIsLoading(false);
-                setError('Flux momentanément indisponible');
+                setError('stream');
             });
         } else {
             audio.pause();
@@ -167,7 +170,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                 onError={() => {
                     setIsLoading(false);
                     setIsPlaying(false);
-                    if (currentId) setError('Flux momentanément indisponible');
+                    if (currentId) setError('stream');
                 }}
             />
 
@@ -181,18 +184,18 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                     />
                     <div
                         role="dialog"
-                        aria-label="Radios RVC en direct"
+                        aria-label={dict.radio.panelTitle}
                         className="fixed right-4 top-16 z-50 w-[330px] max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-lg shadow-2xl border border-gray-100 dark:border-neutral-800 overflow-hidden"
                     >
                         <div className="bg-brand-blue text-white px-4 py-3 flex items-center justify-between">
                             <div className="flex items-center gap-2 font-bold uppercase tracking-wide text-sm">
                                 <Signal size={16} aria-hidden="true" />
-                                Radios RVC — En direct
+                                {dict.radio.panelTitle}
                             </div>
                             <button
                                 type="button"
                                 onClick={closePanel}
-                                aria-label="Fermer le panneau des radios"
+                                aria-label={dict.radio.closePanel}
                                 className="text-blue-100 hover:text-white transition-colors"
                             >
                                 <X size={18} />
@@ -226,14 +229,14 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                                         {station.name}
                                                     </span>
                                                     <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">
-                                                        {station.location}
+                                                        {locale === 'en' && station.locationEn ? station.locationEn : station.location}
                                                     </span>
                                                 </span>
                                             </span>
                                             {active && isPlaying && (
                                                 <span className="flex items-center gap-1 text-[10px] font-bold text-brand-red uppercase shrink-0">
                                                     <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
-                                                    Live
+                                                    {dict.radio.live}
                                                 </span>
                                             )}
                                         </button>
@@ -242,7 +245,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                             })}
                         </ul>
                         <p className="px-4 py-2 text-[11px] text-gray-400 border-t border-gray-100 dark:border-neutral-800">
-                            Le son continue pendant votre navigation sur le site.
+                            {dict.radio.continues}
                         </p>
                     </div>
                 </>
@@ -255,7 +258,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                         <button
                             type="button"
                             onClick={togglePlay}
-                            aria-label={isPlaying ? 'Mettre en pause' : 'Lancer la lecture'}
+                            aria-label={isPlaying ? dict.radio.pause : dict.radio.play}
                             className="w-10 h-10 rounded-full bg-white text-brand-blue flex items-center justify-center hover:scale-105 transition-transform shrink-0"
                         >
                             {isLoading ? (
@@ -270,7 +273,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                         <div className="min-w-0 flex-1">
                             {error ? (
                                 <div className="flex items-center gap-2 text-xs font-medium text-red-200">
-                                    {error} — réessayez avec le bouton lecture.
+                                    {t(dict.radio.errorHint, { error: dict.radio.error })}
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2">
@@ -279,7 +282,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                         aria-hidden="true"
                                     />
                                     <span className="text-[10px] font-bold uppercase tracking-widest text-blue-200">
-                                        {isPlaying ? 'En direct' : 'En pause'}
+                                        {isPlaying ? dict.radio.live : dict.radio.paused}
                                     </span>
                                 </div>
                             )}
@@ -293,7 +296,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                             <button
                                 type="button"
                                 onClick={toggleMute}
-                                aria-label={muted ? 'Activer le son' : 'Couper le son'}
+                                aria-label={muted ? dict.radio.unmute : dict.radio.mute}
                                 className="text-blue-100 hover:text-white transition-colors"
                             >
                                 {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
@@ -308,7 +311,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                                     if (muted) toggleMute();
                                     setVolume(parseFloat(e.target.value));
                                 }}
-                                aria-label="Volume de la radio"
+                                aria-label={dict.radio.volume}
                                 className="w-24 accent-white"
                             />
                         </div>
@@ -316,7 +319,7 @@ export function RadioProvider({ children }: { children: ReactNode }) {
                         <button
                             type="button"
                             onClick={stop}
-                            aria-label="Arrêter la radio"
+                            aria-label={dict.radio.stop}
                             className="text-blue-100 hover:text-white transition-colors ml-1 shrink-0"
                         >
                             <X size={18} />

@@ -2,6 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Play, Clock } from 'lucide-react';
 import { NewsItem, VideoItem, CompilationItem, UrgentItem } from '@/app/types';
+import { t, type Locale } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
 
 // --- Standard News Card ---
 export const StandardCard: React.FC<{ item: NewsItem }> = ({ item }) => {
@@ -67,7 +69,8 @@ export const VideoCard: React.FC<{ item: VideoItem }> = ({ item }) => {
 
 // --- Overlay Card (Vertical for Compilations, Standard for Testimonials) ---
 // We use a generic prop type union here
-export const OverlayCard: React.FC<{ item: CompilationItem | NewsItem, type: 'compilation' | 'testimonial' }> = ({ item, type }) => {
+export const OverlayCard: React.FC<{ item: CompilationItem | NewsItem, type: 'compilation' | 'testimonial', locale?: Locale }> = ({ item, type, locale = 'fr' }) => {
+    const dict = getDictionary(locale);
     // Determine aspect ratio based on type
     const aspectClass = type === 'compilation' ? 'aspect-[3/4]' : 'aspect-[4/3]';
     const isCompilation = (item as CompilationItem).articleCount !== undefined;
@@ -93,7 +96,7 @@ export const OverlayCard: React.FC<{ item: CompilationItem | NewsItem, type: 'co
 
                 {isCompilation && (
                     <p className="text-gray-300 text-xs font-medium border-t border-gray-600 pt-2 mt-2">
-                        Une compilation de <span className="text-white font-bold">{(item as CompilationItem).articleCount} articles</span>
+                        {t(dict.cards.compilationOf, { count: (item as CompilationItem).articleCount })}
                     </p>
                 )}
 
