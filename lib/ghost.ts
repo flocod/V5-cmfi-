@@ -131,7 +131,11 @@ export async function getFeaturedPost(): Promise<GhostPost | null> {
 
 export async function getPostBySlug(slug: string): Promise<GhostPost | null> {
     try {
-        const data = await request('posts', { filter: `slug:'${slug.replace(/'/g, "\\'")}'`, limit: 1 });
+        const data = await request('posts', {
+            filter: `slug:'${slug.replace(/'/g, "\\'")}'`,
+            limit: 1,
+            include: 'tags,authors',
+        });
         return data.posts?.[0] ?? null;
     } catch {
         return null;
