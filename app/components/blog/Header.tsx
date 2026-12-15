@@ -24,7 +24,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
     const isActive = (path: string) =>
         path === `/${locale}` ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
     const navCls = (active: boolean) =>
-        `transition-colors duration-150 ${active ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`;
+        `whitespace-nowrap transition-colors duration-150 ${active ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`;
     const themeLabel = dict.header.theme.modes[theme];
     const themeAria = t(dict.header.theme.label, { mode: themeLabel });
 
@@ -41,7 +41,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                         <LogoName className='w-[10em] dark:brightness-0 dark:invert' />
                     </Link>
                     {/* Desktop Menu : rubriques */}
-                    <nav className="max-[1279px]:hidden font-medium flex items-center uppercase space-x-5 text-[13px] tracking-wide text-gray-700 dark:text-gray-300">
+                    <nav className="max-[1279px]:hidden font-medium flex items-center uppercase space-x-4 text-[13px] tracking-wide text-gray-700 dark:text-gray-300">
                         <Link href={localePath(locale, '/')} className={navCls(isActive(`/${locale}`))}>{dict.header.frontPage}</Link>
                         <Link href={localePath(locale, '/en-direct')} className={`inline-flex items-center gap-1.5 ${navCls(isActive(`/${locale}/en-direct`))}`}>
                             <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
