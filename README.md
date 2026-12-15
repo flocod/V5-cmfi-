@@ -84,3 +84,13 @@ python scripts/migration/import_ghost.py   # migration/ -> Ghost (idempotent)
   qui diffuse la notification à tous les abonnés via `web-push` (VAPID) et supprime les abonnements expirés.
 - Variables : `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_WEBHOOK_SECRET`
   (voir `.env.example`). La clé publique est intégrée au build → reconstruire après modification.
+
+## Traduction automatique fr → en
+
+- **LibreTranslate auto-hébergé** sur le VPS (`/opt/libretranslate`, Docker, port interne `127.0.0.1:5001`,
+  modèles fr/en uniquement, 2 Go de RAM max).
+- `lib/translate.ts` : appel `POST /translate` (texte ou HTML, balises préservées) + **cache MySQL**
+  (table `translations`, clé = empreinte sha256 du texte) ; repli silencieux sur le français si indisponible.
+- `lib/localize.ts` : localisation des posts/pages/tags pour la locale `en` (titre, contenu HTML,
+  extraits, métadonnées, listes en lot). En `fr`, aucun appel.
+- Variables : `LIBRETRANSLATE_URL` (défaut `http://127.0.0.1:5001`), `LIBRETRANSLATE_API_KEY` (option).

@@ -9,6 +9,7 @@ import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { getPosts, getTagBySlug, postToNewsItem } from '@/lib/ghost';
 import { isLocale, t, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
+import { localizeListsMeta, localizeTag } from '@/lib/localize';
 
 interface Props {
     params: Promise<{ locale: string; slug: string }>;
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale: rawLocale, slug } = await params;
     const locale = resolveLocale(rawLocale);
     const dict = getDictionary(locale);
-    const tag = await getTagBySlug(slug);
+    const tag = await localizeTag(await getTagBySlug(slug), locale);
     if (!tag) return { title: dict.rubrique.notFound };
     return {
         title: tag.name,
@@ -40,7 +41,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
     const { page: pageParam } = await searchParams;
     const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
 
-    const tag = await getTagBySlug(slug);
+    const tag = await localizeTag(await getTagBySlug(slug), locale);
     if (!tag) notFound();
 
     let posts: Awaited<ReturnType<typeof getPosts>>['posts'] = [];
@@ -52,6 +53,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
     } catch {
         posts = [];
     }
+    [posts] = await localizeListsMeta([posts], locale);
 
     return (
         <div className="min-h-screen flex flex-col bg-background">

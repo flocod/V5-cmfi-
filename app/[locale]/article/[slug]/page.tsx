@@ -21,6 +21,7 @@ import {
 } from '@/lib/ghost';
 import { isLocale, t, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
+import { localizeListsMeta, localizePost, localizePostMeta } from '@/lib/localize';
 
 interface Props {
     params: Promise<{ locale: string; slug: string }>;
@@ -36,13 +37,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const dict = getDictionary(locale);
     const post = await getPostBySlug(slug);
     if (!post) return { title: dict.article.notFound };
-    const description = post.meta_description || stripHtml(post.custom_excerpt || post.excerpt).slice(0, 160);
+    const local = await localizePostMeta(post, locale);
+    const description =
+        locale === 'en'
+            ? stripHtml(local.custom_excerpt || local.excerpt).slice(0, 160)
+            : post.meta_description || stripHtml(post.custom_excerpt || post.excerpt).slice(0, 160);
     const image = absoluteImage(post.feature_image);
     return {
-        title: post.meta_title || post.title,
+        title: local.meta_title || local.title,
         description,
         openGraph: {
-            title: post.title,
+            title: local.title,
             description,
             type: 'article',
             locale: locale === 'en' ? 'en_US' : 'fr_FR',
@@ -56,13 +61,16 @@ export default async function ArticlePage({ params }: Props) {
     const { locale: rawLocale, slug } = await params;
     const locale = resolveLocale(rawLocale);
     const dict = getDictionary(locale);
-    const post = await getPostBySlug(slug);
-    if (!post) notFound();
+    const rawPost = await getPostBySlug(slug);
+    if (!rawPost) notFound();
+
+    // Traduction automatique du contenu éditorial (fr → en), mise en cache
+    const post = await localizePost(rawPost, locale);
 
     // Compteur de vues (incrémenté à chaque consultation, initialisé avec l'historique du site)
-    const views = await incrementAndGetViews(post.slug);
+    const views = await incrementAndGetViews(rawPost.slug);
 
-    const related = await getRelatedPosts(post, 3);
+    const [related] = await localizeListsMeta([await getRelatedPosts(rawPost, 3)], locale);
     const featureImage = absoluteImage(post.feature_image);
     const tag = post.primary_tag;
 

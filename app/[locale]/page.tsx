@@ -34,6 +34,7 @@ import {
 } from '@/lib/ghost';
 import { isLocale, localePath, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
+import { localizeListsMeta } from '@/lib/localize';
 
 /** Requête Ghost avec repli sur le contenu de démonstration du repo. */
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
@@ -63,34 +64,41 @@ export default async function App({ params }: { params: Promise<{ locale: string
       safe<GhostTag[]>(() => getTags(30), []),
     ]);
 
-  const hero = heroPost
+  // Traduction automatique fr → en des titres/extraits affichés (lot unique, mis en cache)
+  const [heroL, latestL, selectionL, videoL, youthL, testimonialL, healthL] = await localizeListsMeta(
+    [heroPost ? [heroPost] : [], latest, selectionPosts, videoPosts, youthPosts, testimonialPosts, healthPosts],
+    locale,
+  );
+  const heroPostL = heroL[0] ?? null;
+
+  const hero = heroPostL
     ? {
-        title: heroPost.title,
-        description: stripHtml(heroPost.custom_excerpt || heroPost.excerpt),
-        image: absoluteImage(heroPost.feature_image) || '/logo.svg',
+        title: heroPostL.title,
+        description: stripHtml(heroPostL.custom_excerpt || heroPostL.excerpt),
+        image: absoluteImage(heroPostL.feature_image) || '/logo.svg',
         tag: dict.home.featuredTag,
-        href: `/${locale}/article/${heroPost.slug}`,
+        href: `/${locale}/article/${heroPostL.slug}`,
       }
     : { ...HERO_DATA, tag: dict.home.featuredTag, href: '#' };
 
   // Ghost joignable ? Si oui, on n'affiche JAMAIS le contenu de démo : les sections
   // sans article tagué sont masquées. Le repli démo ne sert que si l'API est injoignable.
-  const ghostOnline = latest.length > 0;
+  const ghostOnline = latestL.length > 0;
 
-  const tickerItems = ghostOnline ? latest.slice(0, 5).map((p) => postToTickerItem(p, locale)) : TICKER_DATA;
-  const selection = selectionPosts.length
-    ? selectionPosts.map((p) => postToNewsItem(p, locale))
+  const tickerItems = ghostOnline ? latestL.slice(0, 5).map((p) => postToTickerItem(p, locale)) : TICKER_DATA;
+  const selection = selectionL.length
+    ? selectionL.map((p) => postToNewsItem(p, locale))
     : ghostOnline
-      ? latest.slice(0, 3).map((p) => postToNewsItem(p, locale))
+      ? latestL.slice(0, 3).map((p) => postToNewsItem(p, locale))
       : SELECTION_DATA;
-  const videos = videoPosts.length ? videoPosts.map((p) => postToVideoItem(p, locale)) : ghostOnline ? [] : VIDEO_DATA;
-  const youth = youthPosts.length ? youthPosts.map((p) => postToNewsItem(p, locale)) : ghostOnline ? [] : YOUTH_MINISTRY_DATA;
-  const testimonials = testimonialPosts.length
-    ? testimonialPosts.map((p) => postToNewsItem(p, locale))
+  const videos = videoL.length ? videoL.map((p) => postToVideoItem(p, locale)) : ghostOnline ? [] : VIDEO_DATA;
+  const youth = youthL.length ? youthL.map((p) => postToNewsItem(p, locale)) : ghostOnline ? [] : YOUTH_MINISTRY_DATA;
+  const testimonials = testimonialL.length
+    ? testimonialL.map((p) => postToNewsItem(p, locale))
     : ghostOnline
       ? []
       : TESTIMONIALS_DATA;
-  const health = healthPosts.length ? healthPosts.map((p) => postToNewsItem(p, locale)) : ghostOnline ? [] : HEALTH_DATA;
+  const health = healthL.length ? healthL.map((p) => postToNewsItem(p, locale)) : ghostOnline ? [] : HEALTH_DATA;
 
   const publicTags = tags.filter((t) => !EXCLUDED_TAG_SLUGS.has(t.slug));
   const compilationTags = publicTags

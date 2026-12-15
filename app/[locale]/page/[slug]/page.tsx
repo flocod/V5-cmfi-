@@ -7,6 +7,7 @@ import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { absolutizeHtml, getPageBySlug, stripHtml } from '@/lib/ghost';
 import { isLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
+import { localizePost, localizePostMeta } from '@/lib/localize';
 
 interface Props {
     params: Promise<{ locale: string; slug: string }>;
@@ -22,9 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const dict = getDictionary(locale);
     const page = await getPageBySlug(slug);
     if (!page) return { title: dict.page.notFound };
+    const local = await localizePostMeta(page, locale);
     return {
-        title: page.meta_title || page.title,
-        description: page.meta_description || stripHtml(page.custom_excerpt || page.excerpt).slice(0, 160),
+        title: local.meta_title || local.title,
+        description:
+            locale === 'en'
+                ? stripHtml(local.custom_excerpt || local.excerpt).slice(0, 160)
+                : page.meta_description || stripHtml(page.custom_excerpt || page.excerpt).slice(0, 160),
     };
 }
 
@@ -32,8 +37,9 @@ export default async function GhostPage({ params }: Props) {
     const { locale: rawLocale, slug } = await params;
     const locale = resolveLocale(rawLocale);
     const dict = getDictionary(locale);
-    const page = await getPageBySlug(slug);
-    if (!page) notFound();
+    const rawPage = await getPageBySlug(slug);
+    if (!rawPage) notFound();
+    const page = await localizePost(rawPage, locale);
 
     return (
         <div className="min-h-screen flex flex-col bg-background">
