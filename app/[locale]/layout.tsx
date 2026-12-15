@@ -84,6 +84,24 @@ export async function generateMetadata({
       siteName: "CMFI Douala",
       type: "website",
       locale: locale === "en" ? "en_US" : "fr_FR",
+      url: `https://cmfidouala.com/${locale}`,
+      title: dict.meta.title,
+      description: dict.meta.description,
+      images: [
+        {
+          url: "/og-default.png",
+          width: 1200,
+          height: 630,
+          alt: "CMFI Douala — La Province Spirituelle de Douala",
+          type: "image/png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: dict.meta.title,
+      description: dict.meta.description,
+      images: ["/og-default.png"],
     },
     alternates: {
       languages: {

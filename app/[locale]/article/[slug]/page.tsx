@@ -13,6 +13,7 @@ import { ShareButtons } from '@/app/components/blog/ShareButtons';
 import {
     absoluteImage,
     absolutizeHtml,
+    ogImageUrl,
     formatDate,
     getPostBySlug,
     getRelatedPosts,
@@ -42,17 +43,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         locale === 'en'
             ? stripHtml(local.custom_excerpt || local.excerpt).slice(0, 160)
             : post.meta_description || stripHtml(post.custom_excerpt || post.excerpt).slice(0, 160);
-    const image = absoluteImage(post.feature_image);
+    const shareImage = ogImageUrl(absoluteImage(post.feature_image));
     return {
         title: local.meta_title || local.title,
         description,
         openGraph: {
             title: local.title,
             description,
+            url: `https://cmfidouala.com/${locale}/article/${post.slug}`,
             type: 'article',
             locale: locale === 'en' ? 'en_US' : 'fr_FR',
             publishedTime: post.published_at ?? undefined,
-            images: image ? [{ url: image }] : undefined,
+            images: shareImage ? [{ url: shareImage, alt: local.title }] : undefined,
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: local.title,
+            description,
+            images: shareImage ? [shareImage] : undefined,
         },
     };
 }

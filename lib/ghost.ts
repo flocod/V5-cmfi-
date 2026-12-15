@@ -200,6 +200,15 @@ export function absoluteImage(url: string | null | undefined): string {
     return url.startsWith('/') ? GHOST_URL + url : url;
 }
 
+/** Version optimisée (largeur 1200) d'une image Ghost pour les aperçus de liens (og:image léger). */
+export function ogImageUrl(url: string | null | undefined): string {
+    if (!url) return '';
+    if (url.includes('/content/images/') && !url.includes('/content/images/size/')) {
+        return url.replace('/content/images/', '/content/images/size/w1200/');
+    }
+    return url;
+}
+
 /** Réécrit les URL relatives d'images dans le HTML Ghost vers leur URL absolue. */
 export function absolutizeHtml(html: string | null | undefined): string {
     if (!html) return '';

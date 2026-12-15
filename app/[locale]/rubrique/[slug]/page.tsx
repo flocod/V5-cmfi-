@@ -28,9 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const dict = getDictionary(locale);
     const tag = await localizeTag(await getTagBySlug(slug), locale);
     if (!tag) return { title: dict.rubrique.notFound };
+    const description = tag.description || t(dict.rubrique.metaDescription, { name: tag.name });
     return {
         title: tag.name,
-        description: tag.description || t(dict.rubrique.metaDescription, { name: tag.name }),
+        description,
+        openGraph: {
+            title: tag.name,
+            description,
+            url: `https://cmfidouala.com/${locale}/rubrique/${tag.slug}`,
+            images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'CMFI Douala' }],
+        },
     };
 }
 

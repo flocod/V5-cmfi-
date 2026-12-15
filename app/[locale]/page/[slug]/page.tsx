@@ -24,12 +24,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const page = await getPageBySlug(slug);
     if (!page) return { title: dict.page.notFound };
     const local = await localizePostMeta(page, locale);
+    const description =
+        locale === 'en'
+            ? stripHtml(local.custom_excerpt || local.excerpt).slice(0, 160)
+            : page.meta_description || stripHtml(page.custom_excerpt || page.excerpt).slice(0, 160);
     return {
         title: local.meta_title || local.title,
-        description:
-            locale === 'en'
-                ? stripHtml(local.custom_excerpt || local.excerpt).slice(0, 160)
-                : page.meta_description || stripHtml(page.custom_excerpt || page.excerpt).slice(0, 160),
+        description,
+        openGraph: {
+            title: local.title,
+            description,
+            url: `https://cmfidouala.com/${locale}/page/${page.slug}`,
+            images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'CMFI Douala' }],
+        },
     };
 }
 
