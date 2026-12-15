@@ -24,7 +24,7 @@ export const StandardCard: React.FC<{ item: NewsItem }> = ({ item }) => {
                     </span>
                 )}
                 <span className="text-xs text-gray-400 mb-2 font-medium italic">{item.date}</span>
-                <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-3 leading-tight group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors line-clamp-3">
+                <h3 className="text-lg font-condensed font-bold text-gray-900 dark:text-gray-100 mb-3 leading-tight group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors line-clamp-3">
                     {item.title}
                 </h3>
                 {item.author && (
@@ -59,7 +59,7 @@ export const VideoCard: React.FC<{ item: VideoItem }> = ({ item }) => {
                         {item.tag}
                     </span>
                 )}
-                <h3 className="text-white font-bold text-sm md:text-base leading-snug line-clamp-2">
+                <h3 className="text-white font-condensed font-bold text-sm md:text-base leading-snug line-clamp-2">
                     {item.title}
                 </h3>
             </div>
@@ -90,7 +90,7 @@ export const OverlayCard: React.FC<{ item: CompilationItem | NewsItem, type: 'co
                     {item.tag}
                 </span>
 
-                <h3 className="text-white font-bold text-lg md:text-xl mb-2 leading-tight">
+                <h3 className="text-white font-condensed font-bold text-lg md:text-xl mb-2 leading-tight">
                     {item.title}
                 </h3>
 

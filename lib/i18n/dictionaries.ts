@@ -19,7 +19,7 @@ const fr = {
     },
     header: {
         frontPage: 'La une',
-        live: 'En continue',
+        live: 'En direct',
         videos: 'Videos',
         departments: 'Departement',
         listenRvc: 'Écouter les radios RVC en direct',
@@ -30,7 +30,7 @@ const fr = {
             modes: { light: 'clair', dark: 'sombre', system: 'système (appareil)' },
         },
     },
-    ticker: { label: 'En continue' },
+    ticker: { label: 'En direct' },
     home: {
         featuredTag: 'À LA UNE',
         selection: 'Notre Selection',
@@ -40,6 +40,7 @@ const fr = {
         compilations: 'Nos Compilations',
         testimonials: 'Nos témoignages',
         health: 'Santé',
+        mostRead: 'Les plus lus',
     },
     cards: { compilationOf: 'Une compilation de {count} articles' },
     article: {
@@ -61,6 +62,11 @@ const fr = {
         pageOf: 'Page {page} / {pages}',
     },
     page: { notFound: 'Page introuvable' },
+    endirect: {
+        title: 'En direct',
+        subtitle: "Toute l'actualité de la CMFI Douala, mise à jour en continu.",
+        empty: 'Aucune actualité pour le moment.',
+    },
     notFound: {
         title: 'Page introuvable',
         text: "La page que vous cherchez n'existe pas ou a été déplacée.",
@@ -159,6 +165,7 @@ const en: Dictionary = {
         compilations: 'Our Compilations',
         testimonials: 'Testimonies',
         health: 'Health',
+        mostRead: 'Most read',
     },
     cards: { compilationOf: 'A compilation of {count} articles' },
     article: {
@@ -180,6 +187,11 @@ const en: Dictionary = {
         pageOf: 'Page {page} / {pages}',
     },
     page: { notFound: 'Page not found' },
+    endirect: {
+        title: 'Live',
+        subtitle: 'All CMFI Douala news, updated continuously.',
+        empty: 'No news yet.',
+    },
     notFound: {
         title: 'Page not found',
         text: "The page you are looking for doesn't exist or has been moved.",

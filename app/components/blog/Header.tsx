@@ -11,6 +11,7 @@ import { useThemeStore } from '@/app/store/useThemeStore';
 import { useRadio } from '@/app/components/radio/RadioProvider';
 import { localePath, switchLocalePath, t, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
+import { RUBRIQUES, rubriqueLabel } from '@/lib/nav';
 
 export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -22,11 +23,13 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
     const switchHref = switchLocalePath(pathname || '/', otherLocale);
     const isActive = (path: string) =>
         path === `/${locale}` ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
+    const navCls = (active: boolean) =>
+        `transition-colors duration-150 ${active ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`;
     const themeLabel = dict.header.theme.modes[theme];
     const themeAria = t(dict.header.theme.label, { mode: themeLabel });
 
     return (
-        <header className="w-full select-none font-degular bg-background border-b border-border sticky top-0 z-50">
+        <header className="w-full select-none font-graphik bg-background border-b border-border sticky top-0 z-50">
 
 
             {/* Main Navigation */}
@@ -37,12 +40,18 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                     <Link href={localePath(locale, '/')} aria-label={dict.header.backHome} className="inline-flex items-center">
                         <LogoName className='w-[10em] dark:brightness-0 dark:invert' />
                     </Link>
-                    {/* Desktop Menu */}
-                    <nav className=" max-[1100px]:hidden  font-medium flex items-center uppercase space-x-8 text-md degular tracking-wide text-gray-700 dark:text-gray-300 ">
-                        <Link href={localePath(locale, '/')} className={`transition-colors duration-150 ${isActive(`/${locale}`) ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`}>{dict.header.frontPage}</Link>
-                        <Link href={localePath(locale, '/rubrique/actualite')} className={`transition-colors duration-150 ${isActive(`/${locale}/rubrique/actualite`) ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`}>{dict.header.live}</Link>
-                        <Link href={localePath(locale, '/rubrique/videos')} className={`transition-colors duration-150 ${isActive(`/${locale}/rubrique/videos`) ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`}>{dict.header.videos}</Link>
-                        <Link href={localePath(locale, '/#departements')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors duration-150">{dict.header.departments}</Link>
+                    {/* Desktop Menu : rubriques */}
+                    <nav className="max-[1279px]:hidden font-medium flex items-center uppercase space-x-5 text-[13px] tracking-wide text-gray-700 dark:text-gray-300">
+                        <Link href={localePath(locale, '/')} className={navCls(isActive(`/${locale}`))}>{dict.header.frontPage}</Link>
+                        <Link href={localePath(locale, '/en-direct')} className={`inline-flex items-center gap-1.5 ${navCls(isActive(`/${locale}/en-direct`))}`}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
+                            {dict.header.live}
+                        </Link>
+                        {RUBRIQUES.map((r) => (
+                            <Link key={r.slug} href={`/${locale}/rubrique/${r.slug}`} className={navCls(isActive(`/${locale}/rubrique/${r.slug}`))}>
+                                {rubriqueLabel(r, locale)}
+                            </Link>
+                        ))}
                     </nav>
 
                 </div>
@@ -107,6 +116,21 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                     </div>
                 </div>
 
+            </div>
+
+            {/* Barre de rubriques (mobile / tablette) */}
+            <div className="hidden max-[1279px]:block border-t border-border">
+                <div className="hide-scrollbar flex h-10 items-center gap-5 overflow-x-auto whitespace-nowrap px-4 text-[12px] font-medium uppercase tracking-wide text-gray-700 dark:text-gray-300">
+                    <Link href={localePath(locale, '/en-direct')} className="inline-flex items-center gap-1.5 font-bold text-brand-red dark:text-red-400">
+                        <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
+                        {dict.header.live}
+                    </Link>
+                    {RUBRIQUES.map((r) => (
+                        <Link key={r.slug} href={`/${locale}/rubrique/${r.slug}`} className={navCls(isActive(`/${locale}/rubrique/${r.slug}`))}>
+                            {rubriqueLabel(r, locale)}
+                        </Link>
+                    ))}
+                </div>
             </div>
 
             <NavigationOverlay isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} locale={locale} />

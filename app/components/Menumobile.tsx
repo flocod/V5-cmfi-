@@ -260,7 +260,7 @@ const MagazineSection = () => {
 //                                     {item.label}
 //                                 </h3>
 //                             ) : (
-//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group">
+//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-graphik text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group">
 //                                     <span>{item.label}</span>
 //                                     <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
 //                                 </a>
@@ -278,7 +278,7 @@ const MagazineSection = () => {
 //                                     {item.label}
 //                                 </h3>
 //                             ) : (
-//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group">
+//                                 <a href="#" className="flex items-center justify-between text-xl font-medium font-graphik text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group">
 //                                     <span>{item.label}</span>
 //                                     <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
 //                                 </a>
@@ -293,7 +293,7 @@ const MagazineSection = () => {
 //                         <PlayCircle className="w-5 h-5" />
 //                         L&apos;actu en vidéo
 //                     </div>
-//                     <p className="text-lg font-georgia leading-[1em] text-gray-300">Retrouvez tous nos reportages et analyses en format vidéo.</p>
+//                     <p className="text-lg font-graphik leading-[1em] text-gray-300">Retrouvez tous nos reportages et analyses en format vidéo.</p>
 //                     <button className="mt-3 w-full py-2 bg-white text-accent font-bold rounded text-md">
 //                         VOIR TOUTES LES VIDÉOS
 //                     </button>
@@ -368,7 +368,7 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                                     ) : (
                                         <Link
                                             href={item.href ? localePath(locale, item.href) : "#"}
-                                            className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
+                                            className="flex items-center justify-between text-xl font-medium font-graphik text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
                                         >
                                             <span>{itemLabel(item)}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -398,7 +398,7 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                                     ) : (
                                         <Link
                                             href={item.href ? localePath(locale, item.href) : "#"}
-                                            className="flex items-center justify-between text-xl font-medium font-georgia text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
+                                            className="flex items-center justify-between text-xl font-medium font-graphik text-gray-800 dark:text-gray-200 hover:text-red-600 dark:hover:text-red-400 transition-colors py-0 pb-1 border-b border-gray-100 dark:border-neutral-800 group"
                                         >
                                             <span>{itemLabel(item)}</span>
                                             <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -453,7 +453,7 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                                 <PlayCircle className="w-5 h-5" />
                                 {dict.menu.videoTeaserTitle}
                             </div>
-                            <p className="text-lg font-georgia leading-[1em] text-gray-300">
+                            <p className="text-lg font-graphik leading-[1em] text-gray-300">
                                 {dict.menu.videoTeaserText}
                             </p>
                             <Link href={localePath(locale, "/rubrique/videos")} className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center transition-transform duration-150 ease-snappy active:scale-[0.98]">

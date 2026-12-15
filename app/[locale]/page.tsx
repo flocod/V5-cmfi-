@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from 'next/link';
+import { Eye } from 'lucide-react';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { Hero } from '@/app/components/blog/Hero';
@@ -22,6 +24,7 @@ import {
   GhostPost,
   GhostTag,
   absoluteImage,
+  formatRelative,
   getFeaturedPost,
   getPosts,
   getLatestPostByTag,
@@ -35,6 +38,7 @@ import {
 import { isLocale, localePath, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { localizeListsMeta } from '@/lib/localize';
+import { getTopViewed } from '@/lib/views';
 
 /** Requête Ghost avec repli sur le contenu de démonstration du repo. */
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
@@ -64,12 +68,28 @@ export default async function App({ params }: { params: Promise<{ locale: string
       safe<GhostTag[]>(() => getTags(30), []),
     ]);
 
+  // « Les plus lus » (compteurs de vues MySQL, repli historique local)
+  const topViewed = await safe<Array<{ slug: string; views: number }>>(() => getTopViewed(6), []);
+  const topPosts = await safe<GhostPost[]>(async () => {
+    if (topViewed.length === 0) return [];
+    const res = await getPosts({
+      limit: topViewed.length,
+      filter: `slug:[${topViewed.map((v) => v.slug).join(',')}]`,
+    });
+    return res.posts;
+  }, []);
+
   // Traduction automatique fr → en des titres/extraits affichés (lot unique, mis en cache)
-  const [heroL, latestL, selectionL, videoL, youthL, testimonialL, healthL] = await localizeListsMeta(
-    [heroPost ? [heroPost] : [], latest, selectionPosts, videoPosts, youthPosts, testimonialPosts, healthPosts],
+  const [heroL, latestL, selectionL, videoL, youthL, testimonialL, healthL, topL] = await localizeListsMeta(
+    [heroPost ? [heroPost] : [], latest, selectionPosts, videoPosts, youthPosts, testimonialPosts, healthPosts, topPosts],
     locale,
   );
   const heroPostL = heroL[0] ?? null;
+  const topById = new Map(topL.map((p) => [p.slug, p]));
+  const mostRead = topViewed
+    .map((v) => ({ slug: v.slug, views: v.views, title: topById.get(v.slug)?.title ?? '' }))
+    .filter((v) => v.title)
+    .slice(0, 5);
 
   const hero = heroPostL
     ? {
@@ -78,8 +98,19 @@ export default async function App({ params }: { params: Promise<{ locale: string
         image: absoluteImage(heroPostL.feature_image) || '/logo.svg',
         tag: dict.home.featuredTag,
         href: `/${locale}/article/${heroPostL.slug}`,
+        date: formatRelative(heroPostL.published_at, locale),
+        secondary: latestL
+          .filter((p) => p.slug !== heroPostL.slug)
+          .slice(0, 2)
+          .map((p) => ({
+            title: p.title,
+            image: absoluteImage(p.feature_image) || '/placeholder.svg',
+            tag: p.primary_tag?.name,
+            href: `/${locale}/article/${p.slug}`,
+            date: formatRelative(p.published_at, locale),
+          })),
       }
-    : { ...HERO_DATA, tag: dict.home.featuredTag, href: '#' };
+    : { ...HERO_DATA, tag: dict.home.featuredTag, href: '#', secondary: [] };
 
   // Ghost joignable ? Si oui, on n'affiche JAMAIS le contenu de démo : les sections
   // sans article tagué sont masquées. Le repli démo ne sert que si l'API est injoignable.
@@ -130,13 +161,43 @@ export default async function App({ params }: { params: Promise<{ locale: string
 
         {/* Notre Selection */}
         <section className="container mx-auto px-4 py-8 md:py-12">
-          <h2 className="text-3xl font-serif font-bold mb-6 text-gray-900 dark:text-gray-100">{dict.home.selection}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          <h2 className="text-3xl font-condensed font-bold mb-6 text-gray-900 dark:text-gray-100">{dict.home.selection}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {selection.map((item) => (
               <StandardCard key={item.id} item={item} />
             ))}
           </div>
         </section>
+
+        {/* Les plus lus */}
+        {mostRead.length > 0 && (
+          <section className="bg-gray-50 dark:bg-neutral-900/60 py-8 md:py-12">
+            <div className="container mx-auto px-4">
+              <SectionHeader title={dict.home.mostRead} href="#" />
+              <ol className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+                {mostRead.map((item, i) => (
+                  <li key={item.slug} className="border-b border-gray-200/70 pb-3 dark:border-neutral-800">
+                    <Link href={`/${locale}/article/${item.slug}`} className="group flex items-start gap-4">
+                      <span className="w-8 shrink-0 font-condensed text-3xl font-bold leading-none text-brand-blue/70 dark:text-blue-400/70 md:text-4xl">
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-condensed text-base font-bold leading-snug text-gray-900 dark:text-gray-100 group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors line-clamp-2 md:text-lg">
+                          {item.title}
+                        </span>
+                        <span className="mt-1 inline-flex items-center gap-1 text-xs text-gray-400">
+                          <Eye size={12} aria-hidden="true" />
+                          {item.views.toLocaleString(locale === 'en' ? 'en-GB' : 'fr-FR')}
+                          <span className="sr-only">{dict.common.views}</span>
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
 
         {/* A Voir (Videos) */}
         {videos.length > 0 && (

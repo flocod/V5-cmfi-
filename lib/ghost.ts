@@ -258,6 +258,26 @@ export function formatTime(iso: string | null | undefined, locale: Locale = 'fr'
         .replace(':', locale === 'fr' ? 'h' : ':');
 }
 
+/** « il y a 2 h » / « 2h ago » pour les cartes ; date courte au-delà de 7 jours. */
+export function formatRelative(iso: string | null | undefined, locale: Locale = 'fr'): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const diffSec = Math.round((Date.now() - d.getTime()) / 1000);
+    const abs = Math.abs(diffSec);
+    const rtf = new Intl.RelativeTimeFormat(locale === 'en' ? 'en-GB' : 'fr-FR', { numeric: 'auto' });
+    if (abs < 60) return locale === 'en' ? 'just now' : "à l'instant";
+    if (abs < 3600) return rtf.format(-Math.round(diffSec / 60), 'minute');
+    if (abs < 86400) return rtf.format(-Math.round(diffSec / 3600), 'hour');
+    if (abs < 7 * 86400) return rtf.format(-Math.round(diffSec / 86400), 'day');
+    return d.toLocaleDateString(locale === 'en' ? 'en-GB' : 'fr-FR', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Africa/Douala',
+    });
+}
+
 // --- Adaptateurs vers les modèles d'interface (localisés) ---
 
 export function postToNewsItem(p: GhostPost, locale: Locale = 'fr'): NewsItem {
@@ -268,7 +288,7 @@ export function postToNewsItem(p: GhostPost, locale: Locale = 'fr'): NewsItem {
         image: absoluteImage(p.feature_image) || FALLBACK_IMAGE(p.slug),
         tag: p.primary_tag?.name ?? (locale === 'en' ? 'News' : 'Actualité'),
         tagColor: p.primary_tag?.slug === 'temoignages' ? 'orange' : 'blue',
-        date: formatDate(p.published_at, locale),
+        date: formatRelative(p.published_at, locale),
         author: p.primary_author ? `${dict.common.by} ${p.primary_author.name}` : undefined,
         href: `/${locale}/article/${p.slug}`,
     };

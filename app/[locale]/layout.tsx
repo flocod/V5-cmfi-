@@ -58,6 +58,26 @@ const helvetica = localFont({
   display: "swap",
 });
 
+const graphikCompact = localFont({
+  src: [
+    { path: "../../public/webfonts/graphik/GraphikCompact-Regular-Web.woff2", weight: "400", style: "normal" },
+    { path: "../../public/webfonts/graphik/GraphikCompact-Semibold-Web.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-graphik-compact",
+  display: "swap",
+});
+
+const graphikCondensed = localFont({
+  src: [
+    { path: "../../public/webfonts/graphik/GraphikCondensed-Semibold-Web.woff2", weight: "600", style: "normal" },
+    { path: "../../public/webfonts/graphik/GraphikCondensed-SemiboldItalic-Web.woff2", weight: "600", style: "italic" },
+    { path: "../../public/webfonts/graphik/GraphikCondensed-Bold-Web.woff2", weight: "700", style: "normal" },
+    { path: "../../public/webfonts/graphik/GraphikCondensed-BoldItalic-Web.woff2", weight: "700", style: "italic" },
+  ],
+  variable: "--font-graphik-condensed",
+  display: "swap",
+});
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -145,7 +165,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${degularDisplay.variable} ${georgia.variable} ${helvetica.variable} antialiased`}
+        className={`${degularDisplay.variable} ${georgia.variable} ${helvetica.variable} ${graphikCompact.variable} ${graphikCondensed.variable} antialiased`}
       >
         <ThemeManager>
           <RadioProvider locale={locale}>{children}</RadioProvider>

@@ -84,3 +84,25 @@ export async function getViews(slug: string): Promise<number> {
         return seedValue;
     }
 }
+
+/** Classement « les plus lus » : compteurs MySQL, repli sur l'historique local. */
+export async function getTopViewed(limit = 6): Promise<Array<{ slug: string; views: number }>> {
+    const p = getPool();
+    if (p) {
+        try {
+            await ensureTable(p);
+            const [rows] = await p.query('SELECT slug, views FROM post_views ORDER BY views DESC LIMIT ?', [limit]);
+            const list = (rows as Array<{ slug: string; views: number | string }>).map((r) => ({
+                slug: r.slug,
+                views: Number(r.views),
+            }));
+            if (list.length > 0) return list;
+        } catch {
+            /* repli sur le seed */
+        }
+    }
+    return Object.entries(SEED)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit)
+        .map(([slug, views]) => ({ slug, views }));
+}
