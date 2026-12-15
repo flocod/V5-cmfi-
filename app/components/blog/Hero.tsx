@@ -12,7 +12,7 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ title, description, image, tag, href = '#' }) => {
     return (
-        <section className="mx-auto pt-4 md:pt-6">
+        <section className="mx-auto">
             <Link href={href} className='flex max-[1024px]:flex-col-reverse max-[1024px]:pb-2 group'>
                 <div className="w-[50%] px-10 py-15 max-[1024px]:w-full max-[1024px]:px-4 max-[1024px]:py-4">
 
