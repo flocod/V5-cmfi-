@@ -77,8 +77,9 @@ python scripts/migration/import_ghost.py   # migration/ -> Ghost (idempotent)
 - **PWA** : `public/manifest.webmanifest` (icônes dans `public/icons/`), `public/sw.js`
   (cache des ressources statiques, page hors-ligne `public/offline.html`, gestion des notifications)
   enregistré par `app/components/SWRegister.tsx`.
-- **Push** : cloche dans l'en-tête (`app/components/blog/PushBell.tsx`) → abonnement stocké dans la
-  table MySQL `push_subscriptions` (routes `/api/push/subscribe`, `/api/push/unsubscribe`).
+- **Push** : popup d'invitation (`app/components/PushPrompt.tsx`) affiché à chaque visite tant que
+  les notifications ne sont pas acceptées → abonnement stocké dans la table MySQL `push_subscriptions`
+  (routes `/api/push/subscribe`, `/api/push/unsubscribe`).
 - **Envoi temps réel** : webhook Ghost `post.published` → `POST /api/push/notify?token=<PUSH_WEBHOOK_SECRET>`
   qui diffuse la notification à tous les abonnés via `web-push` (VAPID) et supprime les abonnements expirés.
 - Variables : `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_WEBHOOK_SECRET`

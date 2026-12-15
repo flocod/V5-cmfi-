@@ -1,6 +1,7 @@
 import { ThemeManager } from "@/app/components/ThemeManager";
 import { RadioProvider } from "@/app/components/radio/RadioProvider";
 import { SWRegister } from "@/app/components/SWRegister";
+import { PushPrompt } from "@/app/components/PushPrompt";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
@@ -123,6 +124,7 @@ export default async function RootLayout({
           <RadioProvider locale={locale}>{children}</RadioProvider>
         </ThemeManager>
         <SWRegister />
+        <PushPrompt locale={locale} />
       </body>
     </html>
   );

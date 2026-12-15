@@ -204,3 +204,10 @@ body {
 .dark .ghost-content a { color: #60a5fa; }
 .dark .ghost-content blockquote { color: #9ca3af; }
 .dark .ghost-content hr { border-color: #374151; }
+
+
+/* --- Popup notifications : animation d'entrée --- */
+@keyframes cmfi-sheet-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
