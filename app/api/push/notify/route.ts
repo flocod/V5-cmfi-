@@ -39,8 +39,16 @@ export async function POST(req: NextRequest) {
     } catch {
         payload = {};
     }
-    // Payload webhook Ghost : { post: {...} } — on accepte aussi un objet post direct.
-    const post = (payload.post ?? payload) as {
+    // Formats acceptés :
+    //  - Ghost 5/6 : { post: { current: { ...post }, previous: { ... } } }
+    //  - plus simple : { post: { ...post } } ou l'objet post directement
+    const rawPost = (payload.post ?? payload) as {
+        current?: Record<string, unknown>;
+        title?: string;
+        slug?: string;
+        feature_image?: string | null;
+    };
+    const post = (rawPost?.current ?? rawPost) as {
         title?: string;
         slug?: string;
         feature_image?: string | null;
