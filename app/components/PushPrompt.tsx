@@ -155,7 +155,7 @@ export const PushPrompt: React.FC<{ locale: Locale }> = ({ locale }) => {
 
     return (
         <div
-            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50"
+            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/50 cmfi-backdrop"
             role="presentation"
             onClick={close}
         >
@@ -164,7 +164,7 @@ export const PushPrompt: React.FC<{ locale: Locale }> = ({ locale }) => {
                 aria-modal="true"
                 aria-labelledby="push-prompt-title"
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full sm:max-w-md max-h-[94vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-neutral-900 shadow-2xl animate-[cmfi-sheet-in_.28s_ease-out]"
+                className="relative w-full sm:max-w-md max-h-[94vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-neutral-900 shadow-2xl cmfi-sheet"
             >
                 {/* Barre du haut : fermer (gauche) / Plus tard (droite) */}
                 <div className="flex items-center justify-between px-5 pt-4">
@@ -172,14 +172,14 @@ export const PushPrompt: React.FC<{ locale: Locale }> = ({ locale }) => {
                         type="button"
                         onClick={close}
                         aria-label={t.later}
-                        className="p-1 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition-colors"
+                        className="p-1 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white transition duration-150 ease-snappy active:scale-90"
                     >
                         <X size={22} aria-hidden="true" />
                     </button>
                     <button
                         type="button"
                         onClick={close}
-                        className="text-sm font-medium text-brand-blue dark:text-blue-400 hover:underline"
+                        className="text-sm font-medium text-brand-blue dark:text-blue-400 hover:underline transition-opacity duration-150 active:opacity-70"
                     >
                         {t.later}
                     </button>
@@ -213,7 +213,7 @@ export const PushPrompt: React.FC<{ locale: Locale }> = ({ locale }) => {
                             type="button"
                             onClick={enable}
                             disabled={busy}
-                            className="w-full rounded-lg bg-brand-blue px-4 py-3.5 text-base font-bold text-white hover:bg-blue-800 transition-colors disabled:opacity-60"
+                            className="w-full rounded-lg bg-brand-blue px-4 py-3.5 text-base font-bold text-white hover:bg-blue-800 transition-[background-color,transform] duration-200 ease-snappy active:scale-[0.98] disabled:opacity-60"
                         >
                             {t.enable}
                         </button>

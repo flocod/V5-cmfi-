@@ -84,7 +84,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
                         <div className="flex items-center justify-center gap-4 mt-10">
                             {pagination.prev ? (
                                 <Link href={`/${locale}/rubrique/${slug}?page=${pagination.prev}`}
-                                   className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
+                                   className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue dark:hover:bg-blue-700 hover:text-white transition duration-150 ease-snappy active:scale-[0.97]">
                                     {dict.rubrique.previous}
                                 </Link>
                             ) : null}
@@ -93,7 +93,7 @@ export default async function RubriquePage({ params, searchParams }: Props) {
                             </span>
                             {pagination.next ? (
                                 <Link href={`/${locale}/rubrique/${slug}?page=${pagination.next}`}
-                                   className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue hover:text-white transition-colors">
+                                   className="px-4 py-2 border border-gray-200 dark:border-neutral-700 text-sm font-bold uppercase hover:bg-brand-blue dark:hover:bg-blue-700 hover:text-white transition duration-150 ease-snappy active:scale-[0.97]">
                                     {dict.rubrique.next}
                                 </Link>
                             ) : null}

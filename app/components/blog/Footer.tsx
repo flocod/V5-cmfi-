@@ -87,8 +87,8 @@ export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
                         <ul className="space-y-2 text-sm">
                             {NAV_LINKS.map((link) => (
                                 <li key={link.href}>
-                                    <Link href={link.href} className="inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors">
-                                        <ChevronRight className="w-3.5 h-3.5 text-blue-300" aria-hidden="true" />
+                                    <Link href={link.href} className="group inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors duration-150">
+                                        <ChevronRight className="w-3.5 h-3.5 text-blue-300 transition-transform duration-150 ease-snappy group-hover:translate-x-0.5" aria-hidden="true" />
                                         {link.label}
                                     </Link>
                                 </li>
@@ -99,8 +99,8 @@ export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
                         <ul className="space-y-2 text-sm">
                             {INFO_LINKS.map((link) => (
                                 <li key={link.href}>
-                                    <Link href={link.href} className="inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors">
-                                        <ChevronRight className="w-3.5 h-3.5 text-blue-300" aria-hidden="true" />
+                                    <Link href={link.href} className="group inline-flex items-center gap-1.5 text-blue-50 hover:text-white transition-colors duration-150">
+                                        <ChevronRight className="w-3.5 h-3.5 text-blue-300 transition-transform duration-150 ease-snappy group-hover:translate-x-0.5" aria-hidden="true" />
                                         {link.label}
                                     </Link>
                                 </li>

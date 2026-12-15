@@ -20,6 +20,8 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
     const pathname = usePathname();
     const otherLocale: Locale = locale === 'fr' ? 'en' : 'fr';
     const switchHref = switchLocalePath(pathname || '/', otherLocale);
+    const isActive = (path: string) =>
+        path === `/${locale}` ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
     const themeLabel = dict.header.theme.modes[theme];
     const themeAria = t(dict.header.theme.label, { mode: themeLabel });
 
@@ -37,10 +39,10 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                     </Link>
                     {/* Desktop Menu */}
                     <nav className=" max-[1100px]:hidden  font-medium flex items-center uppercase space-x-8 text-md degular tracking-wide text-gray-700 dark:text-gray-300 ">
-                        <Link href={localePath(locale, '/')} className="text-brand-blue dark:text-blue-400 hover:text-accent dark:hover:text-blue-300">{dict.header.frontPage}</Link>
-                        <Link href={localePath(locale, '/rubrique/actualite')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">{dict.header.live}</Link>
-                        <Link href={localePath(locale, '/rubrique/videos')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">{dict.header.videos}</Link>
-                        <Link href={localePath(locale, '/#departements')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors">{dict.header.departments}</Link>
+                        <Link href={localePath(locale, '/')} className={`transition-colors duration-150 ${isActive(`/${locale}`) ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`}>{dict.header.frontPage}</Link>
+                        <Link href={localePath(locale, '/rubrique/actualite')} className={`transition-colors duration-150 ${isActive(`/${locale}/rubrique/actualite`) ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`}>{dict.header.live}</Link>
+                        <Link href={localePath(locale, '/rubrique/videos')} className={`transition-colors duration-150 ${isActive(`/${locale}/rubrique/videos`) ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`}>{dict.header.videos}</Link>
+                        <Link href={localePath(locale, '/#departements')} className="hover:text-brand-blue dark:hover:text-blue-400 transition-colors duration-150">{dict.header.departments}</Link>
                     </nav>
 
                 </div>
@@ -56,7 +58,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                             aria-haspopup="dialog"
                             aria-expanded={panelOpen}
                             aria-label={dict.header.listenRvc}
-                            className={`flex hover:text-accent dark:hover:text-blue-400 items-center justify-center gap-2 cursor-pointer ${panelOpen ? 'text-accent dark:text-blue-400' : ''}`}
+                            className={`flex hover:text-accent dark:hover:text-blue-400 items-center justify-center gap-2 cursor-pointer transition-[color,transform] duration-150 ease-snappy active:scale-90 ${panelOpen ? 'text-accent dark:text-blue-400' : ''}`}
                         >
                             <span className="relative">
                                 <i className="fa-regular text-xl fa-signal-stream"></i>
@@ -73,7 +75,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                             href={switchHref}
                             aria-label={dict.header.switchLanguage}
                             title={dict.header.switchLanguage}
-                            className="flex hover:text-accent dark:hover:text-blue-400 items-center space-x-1 cursor-pointer max-[380px]:hidden"
+                            className="flex hover:text-accent dark:hover:text-blue-400 items-center space-x-1 cursor-pointer transition-[color,transform] duration-150 ease-snappy active:scale-95 max-[380px]:hidden"
                         >
                             <i className="fa-regular text-lg fa-globe"></i>
                             <span className={locale === 'fr' ? 'font-bold text-accent dark:text-blue-400' : 'opacity-60'}>FR</span>
@@ -87,7 +89,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                             suppressHydrationWarning
                             aria-label={themeAria}
                             title={themeAria}
-                            className="flex hover:text-accent dark:hover:text-blue-400 items-center text-xl justify-center max-[600px]:hidden cursor-pointer"
+                            className="flex hover:text-accent dark:hover:text-blue-400 items-center text-xl justify-center max-[600px]:hidden cursor-pointer transition-[color,transform] duration-150 ease-snappy active:scale-90"
                         >
                             {theme === 'light' ? (
                                 <Sun size={18} aria-hidden="true" />
@@ -99,7 +101,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                         </button>
 
                         <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
-                        <div onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="flex  hover:text-accent dark:hover:text-blue-400 cursor-pointer items-center text-2xl justify-center">
+                        <div onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="flex hover:text-accent dark:hover:text-blue-400 cursor-pointer items-center text-2xl justify-center transition-[color,transform] duration-150 ease-snappy active:scale-90">
                             <i className={`fa-solid  fa-grid-2-plus ${isMobileMenuOpen ? "text-accent dark:text-blue-400" : ""}`}></i>
                         </div>
                     </div>

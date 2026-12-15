@@ -312,14 +312,18 @@ const listContainer = {
     show: {
         opacity: 1,
         transition: {
-            staggerChildren: 0.08,
+            staggerChildren: 0.05,
         },
     },
 };
 
 const listItem = {
-    hidden: { opacity: 0, x: -20 },
-    show: { opacity: 1, x: 0, transition: { duration: 0.3 } },
+    hidden: { opacity: 0, transform: "translateX(-16px)" },
+    show: {
+        opacity: 1,
+        transform: "translateX(0px)",
+        transition: { duration: 0.28, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] },
+    },
 };
 
 const THEME_OPTIONS = [
@@ -336,10 +340,10 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
         <AnimatePresence>
             {isOpen && (
                 <motion.div
-                    initial={{ x: "-100%", right: 0, opacity: 1 }}
-                    animate={{ x: "0%", opacity: 1 }}
-                    exit={{ x: "-100%", opacity: 1 }}
-                    transition={{ duration: 0.35, ease: "easeInOut" }}
+                    initial={{ transform: "translateX(-100%)" }}
+                    animate={{ transform: "translateX(0%)" }}
+                    exit={{ transform: "translateX(-100%)" }}
+                    transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] as [number, number, number, number] }}
                     className="fixed right-0 inset-0 -z-1 flex flex-col bg-white dark:bg-neutral-950 pt-13 lg:w-[500px]"
                 >
                     <div className="flex-1 overflow-y-auto border-t border-border pl-4 lg:pl-10 p-6 pt-2 lg:pt-6 space-y-0">
@@ -424,7 +428,7 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                                             type="button"
                                             onClick={() => setTheme(opt.value)}
                                             aria-pressed={active}
-                                            className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-sm font-bold transition-colors ${
+                                            className={`flex flex-col items-center gap-1.5 rounded-md border px-2 py-3 text-sm font-bold transition duration-150 ease-snappy active:scale-[0.97] ${
                                                 active
                                                     ? "border-brand-blue bg-brand-blue text-white"
                                                     : "border-gray-200 text-gray-700 hover:border-brand-blue hover:text-brand-blue dark:border-neutral-700 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
@@ -441,9 +445,9 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                         {/* Video Teaser */}
                         <motion.div
                             className="mt-8 bg-accent text-white p-4 rounded-lg"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.4, duration: 0.3 }}
+                            initial={{ opacity: 0, transform: "translateY(12px)" }}
+                            animate={{ opacity: 1, transform: "translateY(0px)" }}
+                            transition={{ delay: 0.15, duration: 0.28, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] }}
                         >
                             <div className="flex items-center gap-2 mb-2 text-white font-bold text-lg uppercase">
                                 <PlayCircle className="w-5 h-5" />
@@ -452,7 +456,7 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                             <p className="text-lg font-georgia leading-[1em] text-gray-300">
                                 {dict.menu.videoTeaserText}
                             </p>
-                            <Link href={localePath(locale, "/rubrique/videos")} className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center">
+                            <Link href={localePath(locale, "/rubrique/videos")} className="mt-3 block w-full py-2 bg-white text-accent font-bold rounded text-md text-center transition-transform duration-150 ease-snappy active:scale-[0.98]">
                                 {dict.menu.seeAllVideos}
                             </Link>
                         </motion.div>

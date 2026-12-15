@@ -46,6 +46,9 @@
   --color-border: var(--border);
   --color-brand-blue: #0154a1;
   --color-brand-red: #d6202b;
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-smooth: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-degular: var(--degular-display);
@@ -210,4 +213,40 @@ body {
 @keyframes cmfi-sheet-in {
   from { opacity: 0; transform: translateY(28px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ============================================================
+   Micro-interactions & accessibilité
+   ============================================================ */
+@layer base {
+  html { scroll-behavior: smooth; }
+  ::selection { background: #0154a1; color: #ffffff; }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: #60a5fa;
+  }
+}
+
+/* Apparitions (popup / panneau radio) */
+@keyframes cmfi-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cmfi-pop-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.cmfi-backdrop { animation: cmfi-fade-in 180ms ease-out; }
+.cmfi-sheet { animation: cmfi-sheet-in 320ms var(--ease-drawer); }
+.cmfi-pop { animation: cmfi-pop-in 160ms var(--ease-snappy); transform-origin: top right; }
+
+/* Mouvement réduit : états instantanés, aucun mouvement */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

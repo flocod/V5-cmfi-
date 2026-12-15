@@ -43,7 +43,7 @@ export const Hero: React.FC<HeroProps> = ({ title, description, image, tag, href
                         alt={title}
                         height={1000}
                         width={1000}
-                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        className="w-full h-full object-cover object-top transition-transform duration-300 ease-snappy group-hover:scale-[1.03]"
                     />
                 </div>
             </Link>

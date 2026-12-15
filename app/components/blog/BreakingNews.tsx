@@ -22,7 +22,7 @@ export const BreakingNews: React.FC<BreakingNewsProps> = ({ items, label }) => {
                             <span className="text-brand-red dark:text-red-400 text-xs font-bold font-serif italic">
                                 {item.time}
                             </span>
-                            <span className="text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors line-clamp-1 md:line-clamp-none">
+                            <span className="text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-brand-blue dark:group-hover:text-blue-400 transition-colors duration-150 line-clamp-1 md:line-clamp-none">
                                 {item.text}
                             </span>
                         </a>

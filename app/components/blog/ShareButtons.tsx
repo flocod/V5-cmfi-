@@ -79,7 +79,7 @@ export const ShareButtons: React.FC<{ title: string; labels: ShareLabels }> = ({
 
     const pill =
         'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-neutral-700 ' +
-        'text-gray-700 dark:text-gray-300 text-xs font-bold transition-colors ' +
+        'text-gray-700 dark:text-gray-300 text-xs font-bold transition duration-150 ease-snappy active:scale-[0.96] ' +
         'hover:border-brand-blue hover:text-brand-blue dark:hover:border-blue-400 dark:hover:text-blue-400';
 
     return (

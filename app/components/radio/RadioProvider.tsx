@@ -178,14 +178,14 @@ export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode
             {panelOpen && (
                 <>
                     <div
-                        className="fixed inset-0 z-40 bg-black/20"
+                        className="fixed inset-0 z-40 bg-black/20 cmfi-backdrop"
                         onClick={closePanel}
                         aria-hidden="true"
                     />
                     <div
                         role="dialog"
                         aria-label={dict.radio.panelTitle}
-                        className="fixed right-4 top-16 z-50 w-[330px] max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-lg shadow-2xl border border-gray-100 dark:border-neutral-800 overflow-hidden"
+                        className="fixed right-4 top-16 z-50 w-[330px] max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-lg shadow-2xl border border-gray-100 dark:border-neutral-800 overflow-hidden cmfi-pop"
                     >
                         <div className="bg-brand-blue text-white px-4 py-3 flex items-center justify-between">
                             <div className="flex items-center gap-2 font-bold uppercase tracking-wide text-sm">
@@ -196,7 +196,7 @@ export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode
                                 type="button"
                                 onClick={closePanel}
                                 aria-label={dict.radio.closePanel}
-                                className="text-blue-100 hover:text-white transition-colors"
+                                className="text-blue-100 hover:text-white transition duration-150 ease-snappy active:scale-90"
                             >
                                 <X size={18} />
                             </button>
@@ -210,7 +210,7 @@ export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode
                                             type="button"
                                             onClick={() => playStation(station)}
                                             aria-pressed={active && isPlaying}
-                                            className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${active ? 'bg-blue-50 dark:bg-blue-950/60' : 'hover:bg-gray-50 dark:hover:bg-neutral-800'}`}
+                                            className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition duration-150 ease-snappy active:scale-[0.99] ${active ? 'bg-blue-50 dark:bg-blue-950/60' : 'hover:bg-gray-50 dark:hover:bg-neutral-800'}`}
                                         >
                                             <span className="flex items-center gap-3 min-w-0">
                                                 <span
@@ -259,7 +259,7 @@ export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode
                             type="button"
                             onClick={togglePlay}
                             aria-label={isPlaying ? dict.radio.pause : dict.radio.play}
-                            className="w-10 h-10 rounded-full bg-white text-brand-blue flex items-center justify-center hover:scale-105 transition-transform shrink-0"
+                            className="w-10 h-10 rounded-full bg-white text-brand-blue flex items-center justify-center hover:scale-105 active:scale-95 transition-transform duration-150 ease-snappy shrink-0"
                         >
                             {isLoading ? (
                                 <Loader2 className="animate-spin" size={18} aria-hidden="true" />
@@ -297,7 +297,7 @@ export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode
                                 type="button"
                                 onClick={toggleMute}
                                 aria-label={muted ? dict.radio.unmute : dict.radio.mute}
-                                className="text-blue-100 hover:text-white transition-colors"
+                                className="text-blue-100 hover:text-white transition duration-150 ease-snappy active:scale-90"
                             >
                                 {muted || volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
                             </button>
@@ -320,7 +320,7 @@ export function RadioProvider({ children, locale = 'fr' }: { children: ReactNode
                             type="button"
                             onClick={stop}
                             aria-label={dict.radio.stop}
-                            className="text-blue-100 hover:text-white transition-colors ml-1 shrink-0"
+                            className="text-blue-100 hover:text-white transition duration-150 ease-snappy active:scale-90 ml-1 shrink-0"
                         >
                             <X size={18} />
                         </button>
