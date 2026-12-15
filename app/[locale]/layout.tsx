@@ -49,6 +49,15 @@ const georgia = localFont({
   display: "swap",
 });
 
+const helvetica = localFont({
+  src: [
+    { path: "../../public/webfonts/helvetica/HelveticaNowVar.woff2", weight: "100 900", style: "normal" },
+    { path: "../../public/webfonts/helvetica/HelveticaNowVar.woff", weight: "100 900", style: "normal" },
+  ],
+  variable: "--font-helvetica",
+  display: "swap",
+});
+
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -136,7 +145,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${degularDisplay.variable} ${georgia.variable} antialiased`}
+        className={`${degularDisplay.variable} ${georgia.variable} ${helvetica.variable} antialiased`}
       >
         <ThemeManager>
           <RadioProvider locale={locale}>{children}</RadioProvider>
