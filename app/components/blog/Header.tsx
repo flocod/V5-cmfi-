@@ -118,7 +118,8 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
 
             </div>
 
-            {/* Barre de rubriques (mobile / tablette) */}
+            {/* Barre de rubriques (mobile / tablette) — masquée quand le menu est ouvert */}
+            {!isMobileMenuOpen && (
             <div className="hidden max-[1279px]:block border-t border-border">
                 <div className="hide-scrollbar flex h-10 items-center gap-5 overflow-x-auto whitespace-nowrap px-4 text-[12px] font-medium uppercase tracking-wide text-gray-700 dark:text-gray-300">
                     <Link href={localePath(locale, '/en-direct')} className="inline-flex items-center gap-1.5 font-bold text-brand-red dark:text-red-400">
@@ -132,6 +133,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                     ))}
                 </div>
             </div>
+            )}
 
             <NavigationOverlay isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} locale={locale} />
         </header>
