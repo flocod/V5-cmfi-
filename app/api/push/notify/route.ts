@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash, timingSafeEqual } from 'crypto';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { listSubscriptions, removeSubscription } from '@/lib/push-store';
 
 export const dynamic = 'force-dynamic';
