@@ -71,3 +71,15 @@ python scripts/migration/import_ghost.py   # migration/ -> Ghost (idempotent)
   La preview `v5.cmfidouala.com` tourne sur Hostinger (branche `feat/ghost-cms`).
 - **Ghost** : `docker compose` dans `/opt/ghost` sur le VPS (conteneur `ghost:6-alpine` + `mysql:8.0`),
   reverse-proxy nginx avec TLS. Sauvegardes : volumes Docker + dumps MySQL réguliers.
+
+## PWA & notifications Web Push
+
+- **PWA** : `public/manifest.webmanifest` (icônes dans `public/icons/`), `public/sw.js`
+  (cache des ressources statiques, page hors-ligne `public/offline.html`, gestion des notifications)
+  enregistré par `app/components/SWRegister.tsx`.
+- **Push** : cloche dans l'en-tête (`app/components/blog/PushBell.tsx`) → abonnement stocké dans la
+  table MySQL `push_subscriptions` (routes `/api/push/subscribe`, `/api/push/unsubscribe`).
+- **Envoi temps réel** : webhook Ghost `post.published` → `POST /api/push/notify?token=<PUSH_WEBHOOK_SECRET>`
+  qui diffuse la notification à tous les abonnés via `web-push` (VAPID) et supprime les abonnements expirés.
+- Variables : `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_WEBHOOK_SECRET`
+  (voir `.env.example`). La clé publique est intégrée au build → reconstruire après modification.

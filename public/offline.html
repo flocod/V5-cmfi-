@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hors connexion — CMFI Douala</title>
+  <style>
+    :root { color-scheme: light dark; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; text-align: center; box-sizing: border-box;
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #ffffff; color: #1f2937;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0a0a0a; color: #e5e7eb; }
+      p { color: #9ca3af !important; }
+    }
+    img { width: 88px; height: 88px; border-radius: 16px; }
+    h1 { font-size: 1.5rem; margin: 0; }
+    p { margin: 0; color: #4b5563; line-height: 1.5; }
+    button {
+      margin-top: 10px; border: 0; cursor: pointer; padding: 10px 20px; border-radius: 4px;
+      background: #0154a1; color: #ffffff; font-weight: 700; font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <img src="/icons/icon-192.png" alt="CMFI Douala" />
+  <h1>Vous êtes hors connexion</h1>
+  <p>Impossible de charger la page pour le moment.<br />Vérifiez votre connexion Internet, puis réessayez.</p>
+  <p>You are offline. Check your internet connection and try again.</p>
+  <button type="button" onclick="location.reload()">Réessayer · Retry</button>
+  <script>
+    window.addEventListener('online', function () { location.reload(); });
+  </script>
+</body>
+</html>

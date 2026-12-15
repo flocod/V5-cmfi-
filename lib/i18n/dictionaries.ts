@@ -102,6 +102,11 @@ const fr = {
         stop: 'Arrêter la radio',
     },
     appearance: { title: 'Apparence', group: "Thème d'affichage", light: 'Clair', dark: 'Sombre', system: 'Système' },
+    push: {
+        off: 'Activer les notifications (nouveaux articles)',
+        on: 'Notifications activées — cliquer pour désactiver',
+        denied: 'Notifications bloquées dans le navigateur',
+    },
     menu: {
         videoTeaserTitle: "L'actu en vidéo",
         videoTeaserText: 'Retrouvez tous nos reportages et analyses en format vidéo.',
@@ -211,6 +216,11 @@ const en: Dictionary = {
         stop: 'Stop radio',
     },
     appearance: { title: 'Appearance', group: 'Display theme', light: 'Light', dark: 'Dark', system: 'System' },
+    push: {
+        off: 'Enable notifications (new posts)',
+        on: 'Notifications enabled — click to disable',
+        denied: 'Notifications blocked in this browser',
+    },
     menu: {
         videoTeaserTitle: 'News in video',
         videoTeaserText: 'Watch all our reports and analyses in video format.',

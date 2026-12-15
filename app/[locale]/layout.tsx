@@ -1,5 +1,6 @@
 import { ThemeManager } from "@/app/components/ThemeManager";
 import { RadioProvider } from "@/app/components/radio/RadioProvider";
+import { SWRegister } from "@/app/components/SWRegister";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
@@ -65,6 +66,19 @@ export async function generateMetadata({
       template: "%s | CMFI Douala",
     },
     description: dict.meta.description,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      title: "CMFI Douala",
+      statusBarStyle: "default",
+    },
+    icons: {
+      icon: [
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
     openGraph: {
       siteName: "CMFI Douala",
       type: "website",
@@ -108,6 +122,7 @@ export default async function RootLayout({
         <ThemeManager>
           <RadioProvider locale={locale}>{children}</RadioProvider>
         </ThemeManager>
+        <SWRegister />
       </body>
     </html>
   );

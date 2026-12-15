@@ -9,6 +9,7 @@ import LogoName from '../LogoName';
 import { NavigationOverlay } from '../Menumobile';
 import { useThemeStore } from '@/app/store/useThemeStore';
 import { useRadio } from '@/app/components/radio/RadioProvider';
+import { PushBell } from './PushBell';
 import { localePath, switchLocalePath, t, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 
@@ -67,6 +68,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                             <span className="max-[450px]:hidden leading-[1em] font-medium">RVC</span>
                         </button>
                         <Separator className='bg-border h-full max-[380px]:hidden' decorative={true} orientation='vertical' />
+                        <PushBell locale={locale} />
 
                         {/* Sélecteur de langue : bascule vers la même page dans l'autre langue */}
                         <Link
