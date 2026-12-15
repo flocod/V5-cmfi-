@@ -25,16 +25,19 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, tone = 'default' 
 
     return (
         <nav aria-label="Fil d'Ariane" className={`text-[11px] md:text-xs uppercase tracking-wide font-bold mb-4 ${base}`}>
-            <ol className="flex flex-wrap items-center gap-1.5 md:gap-2">
+            <ol className="flex flex-nowrap items-center gap-1.5 md:gap-2 min-w-0">
                 {items.map((item, index) => (
-                    <li key={`${item.label}-${index}`} className="flex items-center gap-1.5 md:gap-2 min-w-0">
+                    <li
+                        key={`${item.label}-${index}`}
+                        className={`flex items-center gap-1.5 md:gap-2 min-w-0 ${item.href ? 'shrink-0' : 'flex-1'}`}
+                    >
                         {index > 0 && <ChevronRight className={`w-3 h-3 shrink-0 ${sep}`} aria-hidden="true" />}
                         {item.href ? (
-                            <Link href={item.href} className={`${link} whitespace-nowrap`}>
+                            <Link href={item.href} className={`${link} whitespace-nowrap transition-colors duration-150`}>
                                 {item.label}
                             </Link>
                         ) : (
-                            <span className={`${current} line-clamp-1 max-w-[55vw] md:max-w-md`} aria-current="page">
+                            <span className={`${current} truncate`} aria-current="page" title={item.label}>
                                 {item.label}
                             </span>
                         )}
