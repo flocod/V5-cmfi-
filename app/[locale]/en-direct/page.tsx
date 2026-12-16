@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
+import { JsonLd } from '@/app/components/JsonLd';
 import { getPosts, formatTime, type GhostPost } from '@/lib/ghost';
+import { absoluteUrl, alternatesFor, breadcrumbJsonLd } from '@/lib/seo';
 import { localizeListsMeta } from '@/lib/localize';
 import { isLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
@@ -24,6 +26,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
         title: dict.endirect.title,
         description: dict.endirect.subtitle,
+        openGraph: {
+            title: dict.endirect.title,
+            description: dict.endirect.subtitle,
+            url: `https://cmfidouala.com/${locale}/en-direct`,
+        },
+        alternates: alternatesFor(locale, '/en-direct'),
     };
 }
 
@@ -51,16 +59,27 @@ export default async function EnDirectPage({ params }: Props) {
         });
     };
 
+    const directUrl = absoluteUrl(`/${locale}/en-direct`);
+    const breadcrumbItems = [{ label: dict.common.home, href: `/${locale}` }, { label: dict.endirect.title }];
+
     return (
         <div className="min-h-screen flex flex-col bg-background">
             <Header locale={locale} />
             <main className="grow">
+                <JsonLd
+                    data={{
+                        '@context': 'https://schema.org',
+                        ...breadcrumbJsonLd(
+                            breadcrumbItems.map((item) => ({
+                                name: item.label,
+                                url: item.href ? absoluteUrl(item.href) : directUrl,
+                            })),
+                        ),
+                    }}
+                />
                 <section className="bg-brand-red text-white">
                     <div className="container mx-auto px-4 max-w-3xl py-8">
-                        <Breadcrumb
-                            tone="onDark"
-                            items={[{ label: dict.common.home, href: `/${locale}` }, { label: dict.endirect.title }]}
-                        />
+                        <Breadcrumb tone="onDark" items={breadcrumbItems} />
                         <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-100">
                             <span className="w-2 h-2 rounded-full bg-white animate-pulse" aria-hidden="true" />
                             {dict.endirect.title}

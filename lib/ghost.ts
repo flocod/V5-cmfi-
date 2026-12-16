@@ -114,13 +114,14 @@ export async function getSettings(): Promise<GhostSettings | null> {
     }
 }
 
-export async function getPosts(opts: { limit?: number; page?: number; filter?: string; include?: string; order?: string } = {}): Promise<{ posts: GhostPost[]; pagination?: GhostPagination }> {
+export async function getPosts(opts: { limit?: number; page?: number; filter?: string; include?: string; order?: string; fields?: string } = {}): Promise<{ posts: GhostPost[]; pagination?: GhostPagination }> {
     const data = await request('posts', {
         limit: opts.limit ?? 9,
         page: opts.page,
         filter: opts.filter,
         include: opts.include ?? 'tags,authors',
         order: opts.order ?? 'published_at desc',
+        fields: opts.fields,
     });
     return { posts: data.posts ?? [], pagination: data.meta?.pagination };
 }
@@ -149,7 +150,7 @@ function publicTagSlugs(post: GhostPost): string[] {
     return (post.tags ?? [])
         .filter((tg) => tg.visibility === 'public')
         .map((tg) => tg.slug)
-        .slice(0, 4);
+        .slice(0, 6);
 }
 
 function topicFilter(tagSlugs: string[]): string {
@@ -165,21 +166,32 @@ async function fetchTopicCandidates(post: GhostPost, limit: number): Promise<Gho
     return posts.filter((p) => p.slug !== post.slug).slice(0, limit);
 }
 
-/** Articles liés : d'abord par tags transverses (union des tags publics), puis complétés par les plus récents. */
+function sharedTagCount(candidate: GhostPost, ownerTags: Set<string>): number {
+    return publicTagSlugs(candidate).filter((s) => ownerTags.has(s)).length;
+}
+
+/**
+ * Articles liés : même union de tags publics (pool élargi), classés par nombre de tags partagés,
+ * puis même rubrique principale, puis date ; complétés par les plus récents si besoin.
+ */
 export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<GhostPost[]> {
     const primary = post.primary_tag?.slug;
+    const ownerTags = new Set(publicTagSlugs(post));
     try {
-        let candidates = await fetchTopicCandidates(post, limit + 4);
+        let candidates = await fetchTopicCandidates(post, 30);
         if (candidates.length < limit) {
             const { posts } = await getPosts({ limit: limit + 6 });
             const seen = new Set([...candidates.map((p) => p.slug), post.slug]);
             candidates = candidates.concat(posts.filter((p) => !seen.has(p.slug)));
         }
-        if (primary) {
-            candidates.sort(
-                (a, b) => Number(b.primary_tag?.slug === primary) - Number(a.primary_tag?.slug === primary),
-            );
-        }
+        const primaryMatch = (c: GhostPost) => (primary && c.primary_tag?.slug === primary ? 1 : 0);
+        candidates.sort((a, b) => {
+            const shared = sharedTagCount(b, ownerTags) - sharedTagCount(a, ownerTags);
+            if (shared !== 0) return shared;
+            const sameSection = primaryMatch(b) - primaryMatch(a);
+            if (sameSection !== 0) return sameSection;
+            return (b.published_at ?? '').localeCompare(a.published_at ?? '');
+        });
         return candidates.slice(0, limit);
     } catch {
         return [];
@@ -261,6 +273,26 @@ export async function getTags(limit = 50): Promise<GhostTag[]> {
     try {
         const data = await request('tags', { limit, include: 'count.posts', filter: 'visibility:public' });
         return data.tags ?? [];
+    } catch {
+        return [];
+    }
+}
+
+/** Pages Ghost (liste légère pour le sitemap). */
+export async function getPages(): Promise<GhostPost[]> {
+    try {
+        const data = await request('pages', { limit: 100, fields: 'slug,updated_at,published_at' });
+        return data.pages ?? [];
+    } catch {
+        return [];
+    }
+}
+
+/** Auteurs avec nombre d'articles (sitemap). */
+export async function getAuthors(): Promise<GhostAuthorFull[]> {
+    try {
+        const data = await request('authors', { limit: 50, include: 'count.posts' });
+        return data.authors ?? [];
     } catch {
         return [];
     }

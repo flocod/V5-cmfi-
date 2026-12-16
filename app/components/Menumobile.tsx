@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Menu, X, Search, User, PlayCircle, ChevronRight, Sun, Moon, Monitor } from 'lucide-react';
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -335,7 +336,15 @@ const THEME_OPTIONS = [
 export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean; onClose: () => void; locale: Locale }) => {
     const { theme, setTheme } = useThemeStore();
     const dict = getDictionary(locale);
+    const router = useRouter();
+    const [query, setQuery] = useState('');
     const itemLabel = (item: { label: string }) => dict.menu.labels[item.label] ?? item.label;
+    const submitSearch = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const q = query.trim();
+        router.push(q ? `/${locale}/recherche?q=${encodeURIComponent(q)}` : `/${locale}/recherche`);
+        onClose();
+    };
     return (
         <AnimatePresence>
             {isOpen && (
@@ -347,6 +356,40 @@ export const NavigationOverlay = ({ isOpen, onClose, locale }: { isOpen: boolean
                     className="fixed right-0 inset-0 -z-1 flex flex-col bg-white dark:bg-neutral-950 pt-13 lg:w-[500px]"
                 >
                     <div className="flex-1 overflow-y-auto border-t border-border pl-4 lg:pl-10 p-6 pt-2 lg:pt-6 space-y-0">
+
+                        {/* Recherche */}
+                        <form
+                            onSubmit={submitSearch}
+                            role="search"
+                            className="mb-6 flex items-center gap-2 border-b border-gray-100 dark:border-neutral-800 pb-4"
+                        >
+                            <label htmlFor="mobile-search-q" className="sr-only">
+                                {dict.search.placeholder}
+                            </label>
+                            <div className="relative flex-1">
+                                <Search
+                                    size={18}
+                                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                    aria-hidden="true"
+                                />
+                                <input
+                                    id="mobile-search-q"
+                                    type="search"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder={dict.search.placeholder}
+                                    autoComplete="off"
+                                    className="w-full rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 py-2 pl-10 pr-3 text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue dark:focus-visible:ring-blue-400"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                aria-label={dict.search.submit}
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-blue text-white transition duration-150 ease-snappy hover:bg-blue-800 active:scale-95"
+                            >
+                                <Search size={18} aria-hidden="true" />
+                            </button>
+                        </form>
 
                         {/* Section 1 */}
                         <motion.nav

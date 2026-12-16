@@ -2,6 +2,7 @@ import { ThemeManager } from "@/app/components/ThemeManager";
 import { RadioProvider } from "@/app/components/radio/RadioProvider";
 import { SWRegister } from "@/app/components/SWRegister";
 import { PushPrompt } from "@/app/components/PushPrompt";
+import { JsonLd } from "@/app/components/JsonLd";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
@@ -10,6 +11,7 @@ import "../styles/all.min.css";
 import localFont from "next/font/local";
 import { LOCALES, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { alternatesFor, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 const degularDisplay = localFont({
   src: [
@@ -88,7 +90,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const dict = getDictionary(isLocale(locale) ? locale : "fr");
+  const loc: Locale = isLocale(locale) ? locale : "fr";
+  const dict = getDictionary(loc);
   return {
     metadataBase: new URL("https://cmfidouala.com"),
     title: {
@@ -132,12 +135,7 @@ export async function generateMetadata({
       description: dict.meta.description,
       images: ["/og-default.png"],
     },
-    alternates: {
-      languages: {
-        fr: "/fr",
-        en: "/en",
-      },
-    },
+    alternates: alternatesFor(loc, ""),
   };
 }
 
@@ -167,6 +165,9 @@ export default async function RootLayout({
       <body
         className={`${degularDisplay.variable} ${georgia.variable} ${helvetica.variable} ${graphikCompact.variable} ${graphikCondensed.variable} antialiased`}
       >
+        <JsonLd
+          data={{ '@context': 'https://schema.org', '@graph': [organizationJsonLd(), websiteJsonLd(locale)] }}
+        />
         <ThemeManager>
           <RadioProvider locale={locale}>{children}</RadioProvider>
         </ThemeManager>

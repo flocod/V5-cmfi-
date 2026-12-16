@@ -80,6 +80,20 @@ export async function localizeListsMeta(lists: GhostPost[][], locale: Locale): P
     return lists.map((list) => list.map((p) => byId.get(p.id) ?? p));
 }
 
+/** Traduit uniquement les titres de listes de posts (résultats de recherche : pas d'extrait affiché). */
+export async function localizeListsTitles(lists: GhostPost[][], locale: Locale): Promise<GhostPost[][]> {
+    if (locale !== 'en') return lists;
+    const unique = new Map<string, GhostPost>();
+    lists.forEach((list) => list.forEach((p) => {
+        if (!unique.has(p.id)) unique.set(p.id, p);
+    }));
+    const posts = Array.from(unique.values());
+    if (posts.length === 0) return lists;
+    const translated = await translateMany(posts.map((p) => p.title), 'en', 'text');
+    const byId = new Map(posts.map((p, i) => [p.id, { ...p, title: translated[i] }]));
+    return lists.map((list) => list.map((p) => byId.get(p.id) ?? p));
+}
+
 /** Traduit la description d'un tag (en-tête de rubrique). */
 export async function localizeTag(tag: GhostTag | null, locale: Locale): Promise<GhostTag | null> {
     if (!tag || locale !== 'en' || !tag.description) return tag;

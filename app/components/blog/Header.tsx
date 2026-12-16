@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sun, Moon, Monitor } from 'lucide-react';
+import { Sun, Moon, Monitor, Search } from 'lucide-react';
 import { Separator } from "@/components/ui/separator"
 import LogoName from '../LogoName';
 import { NavigationOverlay } from '../Menumobile';
@@ -60,6 +60,15 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
 
                     {/* Top Utility Bar (Desktop) */}
                     <div className="flex justify-between items-center text-md pr-6 max-[1150px]:pl-4  text-gray-600 dark:text-gray-300 gap-6 max-[600px]:gap-4 max-[600px]:pr-0 max-[450px]:gap-3">
+                        <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
+                        <Link
+                            href={localePath(locale, '/recherche')}
+                            aria-label={dict.header.search}
+                            title={dict.header.search}
+                            className="flex hover:text-accent dark:hover:text-blue-400 items-center justify-center cursor-pointer transition-[color,transform] duration-150 ease-snappy active:scale-90"
+                        >
+                            <Search size={18} aria-hidden="true" />
+                        </Link>
                         <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
                         <button
                             type="button"

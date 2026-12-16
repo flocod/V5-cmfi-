@@ -49,7 +49,11 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-const EXCLUDED_TAG_SLUGS = new Set(['videos', 'selection', 'en-continue', 'sante', 'temoignages', 'mouvementdesjeunes']);
+const EXCLUDED_TAG_SLUGS = new Set([
+  'videos', 'selection', 'en-continue', 'sante', 'temoignages', 'mouvementdesjeunes',
+  // tags transverses (thèmes) : ne doivent pas apparaître en « Départements » ni « Compilations »
+  'croisade', 'campagne', 'culte', 'priere', 'louange', 'jeunesse', 'camp', 'formation', 'evenement',
+]);
 
 export default async function App({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;

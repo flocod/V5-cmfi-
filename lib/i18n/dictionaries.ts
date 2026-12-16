@@ -25,6 +25,7 @@ const fr = {
         listenRvc: 'Écouter les radios RVC en direct',
         backHome: "CMFI Douala — Retour à l'accueil",
         switchLanguage: 'Passer en anglais',
+        search: 'Rechercher',
         theme: {
             label: 'Thème : {mode} — changer (clair / sombre / système)',
             modes: { light: 'clair', dark: 'sombre', system: 'système (appareil)' },
@@ -65,6 +66,17 @@ const fr = {
         shareNative: 'Partager…',
     },
     author: { posts: '{n} articles', postOne: '1 article', empty: 'Aucun article pour cet auteur.' },
+    search: {
+        title: 'Recherche',
+        metaDescription: 'Rechercher des articles sur le site de la CMFI Douala.',
+        placeholder: 'Rechercher un article…',
+        submit: 'Rechercher',
+        prompt: 'Saisissez un ou plusieurs mots-clés pour rechercher un article.',
+        resultsFor: 'Résultats pour « {q} »',
+        resultsCount: '{n} résultats',
+        resultsOne: '1 résultat',
+        noResults: 'Aucun article ne correspond à votre recherche.',
+    },
     rubrique: {
         label: 'Rubrique',
         notFound: 'Rubrique introuvable',
@@ -170,6 +182,7 @@ const en: Dictionary = {
         listenRvc: 'Listen to RVC radio live',
         backHome: 'CMFI Douala — Back to home',
         switchLanguage: 'Switch to French',
+        search: 'Search',
         theme: {
             label: 'Theme: {mode} — change (light / dark / system)',
             modes: { light: 'light', dark: 'dark', system: 'system (device)' },
@@ -210,6 +223,17 @@ const en: Dictionary = {
         shareNative: 'Share…',
     },
     author: { posts: '{n} articles', postOne: '1 article', empty: 'No articles by this author yet.' },
+    search: {
+        title: 'Search',
+        metaDescription: 'Search articles on the CMFI Douala website.',
+        placeholder: 'Search articles…',
+        submit: 'Search',
+        prompt: 'Enter one or more keywords to search for an article.',
+        resultsFor: 'Results for “{q}”',
+        resultsCount: '{n} results',
+        resultsOne: '1 result',
+        noResults: 'No articles match your search.',
+    },
     rubrique: {
         label: 'Section',
         notFound: 'Section not found',

@@ -11,7 +11,9 @@ import { SectionHeader } from '@/app/components/blog/SectionHeader';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { ShareButtons } from '@/app/components/blog/ShareButtons';
 import { ListenPlayer } from '@/app/components/blog/ListenPlayer';
+import { JsonLd } from '@/app/components/JsonLd';
 import { isAudioConfigured, isNarratable, narrationText } from '@/lib/audio';
+import { absoluteUrl, alternatesFor, breadcrumbJsonLd, newsArticleJsonLd } from '@/lib/seo';
 import {
     absoluteImage,
     absolutizeHtml,
@@ -84,6 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             description,
             images: shareImage ? [shareImage] : undefined,
         },
+        alternates: alternatesFor(locale, `/article/${post.slug}`),
     };
 }
 
@@ -136,18 +139,33 @@ export default async function ArticlePage({ params }: Props) {
     // Lecteur « Écouter l'article » : affiché seulement si Piper est installé et le texte narratable
     const audioEnabled = isAudioConfigured(locale) && isNarratable(narrationText(post));
 
+    const articleUrl = absoluteUrl(`/${locale}/article/${post.slug}`);
+    const breadcrumbItems = [
+        { label: dict.common.home, href: `/${locale}` },
+        ...(tag ? [{ label: tag.name, href: `/${locale}/rubrique/${tag.slug}` }] : []),
+        { label: post.title },
+    ];
+
     return (
         <div className="min-h-screen flex flex-col bg-background">
             <Header locale={locale} />
             <main className="grow">
                 <article className="container mx-auto px-4 py-8 md:py-12 max-w-4xl">
-                    <Breadcrumb
-                        items={[
-                            { label: dict.common.home, href: `/${locale}` },
-                            ...(tag ? [{ label: tag.name, href: `/${locale}/rubrique/${tag.slug}` }] : []),
-                            { label: post.title },
-                        ]}
+                    <JsonLd
+                        data={{
+                            '@context': 'https://schema.org',
+                            '@graph': [
+                                newsArticleJsonLd(post, locale),
+                                breadcrumbJsonLd(
+                                    breadcrumbItems.map((item) => ({
+                                        name: item.label,
+                                        url: item.href ? absoluteUrl(item.href) : articleUrl,
+                                    })),
+                                ),
+                            ],
+                        }}
                     />
+                    <Breadcrumb items={breadcrumbItems} />
 
                     <h1 className="text-3xl md:text-5xl font-degular font-bold leading-tight text-gray-900 dark:text-gray-100 mb-4">
                         {post.title}

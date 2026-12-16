@@ -56,19 +56,22 @@ async function ensureTable(p: mysql.Pool): Promise<void> {
     return tableReady;
 }
 
-function keyFor(text: string, target: string, format: string): string {
-    return createHash('sha256').update(`${target}|${format}|${text}`).digest('hex');
+function keyFor(text: string, target: string, format: string, source = 'fr'): string {
+    // Le cache existant est indexé par `${target}|${format}|${text}` (source fr) : on le conserve.
+    const scope = source === 'fr' ? target : `${source}>${target}`;
+    return createHash('sha256').update(`${scope}|${format}|${text}`).digest('hex');
 }
 
 async function translateCore(
     text: string,
     target: TranslateTarget,
     format: TranslateFormat,
+    source: TranslateTarget = 'fr',
 ): Promise<string | null> {
-    if (!text || !text.trim() || target === 'fr') return text;
+    if (!text || !text.trim() || source === target) return text;
 
     const p = getPool();
-    const hash = keyFor(text, target, format);
+    const hash = keyFor(text, target, format, source);
 
     if (p) {
         try {
@@ -82,7 +85,7 @@ async function translateCore(
     }
 
     try {
-        const body: Record<string, unknown> = { q: text, source: 'fr', target, format };
+        const body: Record<string, unknown> = { q: text, source, target, format };
         if (LT_KEY) body.api_key = LT_KEY;
         const res = await fetch(`${LT_URL}/translate`, {
             method: 'POST',
@@ -115,8 +118,9 @@ export async function translateText(
     text: string,
     target: TranslateTarget = 'en',
     format: TranslateFormat = 'text',
+    source: TranslateTarget = 'fr',
 ): Promise<string> {
-    return (await translateCore(text, target, format)) ?? text;
+    return (await translateCore(text, target, format, source)) ?? text;
 }
 
 /** Variante stricte : renvoie null si la traduction échoue (au lieu du texte source). */
@@ -124,8 +128,9 @@ export async function translateTextStrict(
     text: string,
     target: TranslateTarget = 'en',
     format: TranslateFormat = 'text',
+    source: TranslateTarget = 'fr',
 ): Promise<string | null> {
-    return translateCore(text, target, format);
+    return translateCore(text, target, format, source);
 }
 
 /** Traduit plusieurs textes avec une concurrence limitée (LibreTranslate aime la modération). */

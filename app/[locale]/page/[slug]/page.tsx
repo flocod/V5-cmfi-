@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
+import { JsonLd } from '@/app/components/JsonLd';
 import { absolutizeHtml, getPageBySlug, stripHtml } from '@/lib/ghost';
+import { absoluteUrl, alternatesFor, breadcrumbJsonLd } from '@/lib/seo';
 import { isLocale, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { localizePost, localizePostMeta } from '@/lib/localize';
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             url: `https://cmfidouala.com/${locale}/page/${page.slug}`,
             images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'CMFI Douala' }],
         },
+        alternates: alternatesFor(locale, `/page/${page.slug}`),
     };
 }
 
@@ -48,12 +51,26 @@ export default async function GhostPage({ params }: Props) {
     if (!rawPage) notFound();
     const page = await localizePost(rawPage, locale);
 
+    const pageUrl = absoluteUrl(`/${locale}/page/${page.slug}`);
+    const breadcrumbItems = [{ label: dict.common.home, href: `/${locale}` }, { label: page.title }];
+
     return (
         <div className="min-h-screen flex flex-col bg-background">
             <Header locale={locale} />
             <main className="grow">
                 <article className="container mx-auto px-4 py-8 md:py-12 max-w-3xl">
-                    <Breadcrumb items={[{ label: dict.common.home, href: `/${locale}` }, { label: page.title }]} />
+                    <JsonLd
+                        data={{
+                            '@context': 'https://schema.org',
+                            ...breadcrumbJsonLd(
+                                breadcrumbItems.map((item) => ({
+                                    name: item.label,
+                                    url: item.href ? absoluteUrl(item.href) : pageUrl,
+                                })),
+                            ),
+                        }}
+                    />
+                    <Breadcrumb items={breadcrumbItems} />
                     <h1 className="text-3xl md:text-5xl font-degular font-bold leading-tight text-gray-900 dark:text-gray-100 mb-8">
                         {page.title}
                     </h1>

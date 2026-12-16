@@ -7,7 +7,9 @@ import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
 import { StandardCard } from '@/app/components/blog/Cards';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
+import { JsonLd } from '@/app/components/JsonLd';
 import { absoluteImage, getAuthorBySlug, getPosts, postToNewsItem } from '@/lib/ghost';
+import { absoluteUrl, alternatesFor, breadcrumbJsonLd } from '@/lib/seo';
 import { localizeListsMeta } from '@/lib/localize';
 import { translateText } from '@/lib/translate';
 import { isLocale, t, type Locale } from '@/lib/i18n/config';
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             url: `https://cmfidouala.com/${locale}/auteur/${author.slug}`,
             images: [{ url: '/og-default.png', width: 1200, height: 630, alt: author.name }],
         },
+        alternates: alternatesFor(locale, `/auteur/${author.slug}`),
     };
 }
 
@@ -73,16 +76,27 @@ export default async function AuthorPage({ params, searchParams }: Props) {
     const total = author.count?.posts ?? pagination?.total ?? 0;
     const bio = author.bio ? (locale === 'en' ? await translateText(author.bio, 'en', 'text') : author.bio) : '';
 
+    const authorUrl = absoluteUrl(`/${locale}/auteur/${author.slug}`);
+    const breadcrumbItems = [{ label: dict.common.home, href: `/${locale}` }, { label: author.name }];
+
     return (
         <div className="min-h-screen flex flex-col bg-background">
             <Header locale={locale} />
             <main className="grow">
+                <JsonLd
+                    data={{
+                        '@context': 'https://schema.org',
+                        ...breadcrumbJsonLd(
+                            breadcrumbItems.map((item) => ({
+                                name: item.label,
+                                url: item.href ? absoluteUrl(item.href) : authorUrl,
+                            })),
+                        ),
+                    }}
+                />
                 <section className="bg-brand-blue text-white py-10 mb-8">
                     <div className="container mx-auto px-4">
-                        <Breadcrumb
-                            tone="onDark"
-                            items={[{ label: dict.common.home, href: `/${locale}` }, { label: author.name }]}
-                        />
+                        <Breadcrumb tone="onDark" items={breadcrumbItems} />
                         <div className="flex items-center gap-4">
                             {avatar ? (
                                 // eslint-disable-next-line @next/next/no-img-element
