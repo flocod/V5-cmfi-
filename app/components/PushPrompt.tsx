@@ -14,36 +14,15 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
     return out;
 }
 
-/** Illustration : cloche de notification (couleurs de la marque). */
-const BellIllustration = () => (
-    <svg viewBox="0 0 320 190" className="mx-auto mt-1 h-auto w-full max-w-[300px]" aria-hidden="true">
-        <path
-            d="M34 118C24 62 96 26 168 34c68-6 128 38 118 86 14 46-46 66-112 60-64 8-130-8-140-62Z"
-            fill="#E8F1FA"
-            className="dark:opacity-15"
-        />
-        <g stroke="#CBD5E1" strokeWidth="4" strokeLinecap="round" className="dark:stroke-neutral-700">
-            <line x1="28" y1="92" x2="66" y2="92" />
-            <line x1="16" y1="112" x2="50" y2="112" />
-            <line x1="254" y1="96" x2="300" y2="96" />
-            <line x1="270" y1="116" x2="304" y2="116" />
-        </g>
-        <g stroke="#0154a1" strokeWidth="4" strokeLinecap="round" fill="none" className="dark:stroke-blue-400">
-            <path d="M226 96c6 6 6 18 0 24" />
-            <path d="M238 88c11 11 11 29 0 40" />
-            <path d="M94 96c-6 6-6 18 0 24" />
-            <path d="M82 88c-11 11-11 29 0 40" />
-        </g>
-        <circle cx="160" cy="46" r="9" fill="#0154a1" />
-        <path
-            d="M160 52c-27 0-45 20-45 48v27l-14 19c-2 3 0 7 4 7h110c4 0 6-4 4-7l-14-19v-27c0-28-18-48-45-48Z"
-            fill="#0154a1"
-        />
-        <path d="M143 62c-10 9-15 22-15 38" stroke="#7FB3E6" strokeWidth="5" strokeLinecap="round" fill="none" />
-        <circle cx="160" cy="160" r="12" fill="#0B3B70" />
-        <circle cx="208" cy="60" r="15" fill="#ffffff" className="dark:fill-neutral-900" />
-        <circle cx="208" cy="60" r="11" fill="#d6202b" />
-    </svg>
+/** Illustration : assemblée de l'église (photo). */
+const PromptIllustration = () => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+        src="/images/push-prompt.jpg"
+        alt=""
+        aria-hidden="true"
+        className="mt-1 aspect-[3/2] w-full rounded-xl object-cover"
+    />
 );
 
 /**
@@ -186,7 +165,7 @@ export const PushPrompt: React.FC<{ locale: Locale }> = ({ locale }) => {
                 </div>
 
                 <div className="px-6 pb-6 pt-1">
-                    <BellIllustration />
+                    <PromptIllustration />
 
                     <h2
                         id="push-prompt-title"
