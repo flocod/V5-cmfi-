@@ -44,6 +44,9 @@ next-env.d.ts
 # migration interne (export du site PHP)
 /migration/
 
+# cache local des MP3 « Écouter l'article »
+/audio/
+
 # secrets locaux
 .env.migration
 .env.local

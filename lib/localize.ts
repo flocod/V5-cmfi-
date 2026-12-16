@@ -1,6 +1,6 @@
 import type { Locale } from './i18n/config';
 import type { GhostPost, GhostTag } from './ghost';
-import { translateText, translateMany } from './translate';
+import { translateText, translateTextStrict, translateMany } from './translate';
 
 /**
  * Localisation du contenu éditorial (rédigé en français) pour la version anglaise.
@@ -28,6 +28,20 @@ export async function localizePostMeta(post: GhostPost, locale: Locale): Promise
         descSource ? translateText(descSource, 'en', 'text') : Promise.resolve(descSource),
     ]);
     return { ...post, title, custom_excerpt: desc || post.custom_excerpt, excerpt: desc || post.excerpt };
+}
+
+/**
+ * Traduction stricte pour la synthèse audio : titre + HTML seulement.
+ * Renvoie null si la traduction échoue (on ne synthétise jamais du français sous la locale en).
+ */
+export async function localizePostForAudio(post: GhostPost, locale: Locale): Promise<GhostPost | null> {
+    if (locale !== 'en' || !post) return post;
+    const [title, html] = await Promise.all([
+        translateTextStrict(post.title, 'en', 'text'),
+        post.html ? translateTextStrict(post.html, 'en', 'html') : Promise.resolve(post.html),
+    ]);
+    if (title === null || (post.html && html === null)) return null;
+    return { ...post, title, html: html ?? post.html };
 }
 
 /**

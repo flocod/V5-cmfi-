@@ -94,3 +94,19 @@ python scripts/migration/import_ghost.py   # migration/ -> Ghost (idempotent)
 - `lib/localize.ts` : localisation des posts/pages/tags pour la locale `en` (titre, contenu HTML,
   extraits, métadonnées, listes en lot). En `fr`, aucun appel.
 - Variables : `LIBRETRANSLATE_URL` (défaut `http://127.0.0.1:5001`), `LIBRETRANSLATE_API_KEY` (option).
+
+## Écouter l'article (synthèse vocale Piper)
+
+- **Barre « Écouter l'article »** sous l'en-tête des articles (`app/components/blog/ListenPlayer.tsx`), audio servi par
+  `GET /api/audio/[locale]/[slug]` (Range supporté) ; disponibles en **fr** et **en** (texte traduit).
+- **Moteur** : [Piper](https://github.com/OHF-Voice/piper1-gpl) (`piper-tts`, GPL-3.0) tourne sur le CPU du VPS dans
+  `/opt/piper/venv`, synthèse → MP3 64 kbps via `lameenc` (`scripts/audio/piper_synth.py`). Voix :
+  `fr_FR-siwis-medium` (CC-BY 4.0 — crédit SIWIS, Université d'Édimbourg) et `en_GB-cori-high` (domaine public),
+  modèles `rhasspy/piper-voices` dans `/opt/piper/voices`.
+- **Cache disque** : `$AUDIO_DIR/{locale}/{slug}.{hash}.mp3` (défaut `./audio` en local) ; l'audio est généré à la
+  première demande (file unique, ~80 s d'attente max puis `503 + Retry-After` — la génération continue en fond).
+- **Préchauffage** (VPS, en tâche de fond) : `python3 scripts/audio/prewarm.py --lang both` (réessaie sur 503).
+- Variables : `AUDIO_DIR`, `PIPER_PYTHON`, `PIPER_SYNTH`, `PIPER_VOICE_FR`, `PIPER_VOICE_EN`, `AUDIO_WAIT_MS`,
+  `AUDIO_GEN_TIMEOUT_MS` (voir `.env.example`). Sans Piper installé, le lecteur ne s'affiche pas.
+- **Dev Windows sans Piper** : `PIPER_SYNTH=scripts/audio/stub_synth.py` + `PIPER_PYTHON=<chemin python>` (le stub
+  fabrique un MP3 de test via `ffmpeg`).

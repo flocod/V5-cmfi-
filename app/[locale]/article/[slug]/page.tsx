@@ -10,6 +10,8 @@ import { StandardCard } from '@/app/components/blog/Cards';
 import { SectionHeader } from '@/app/components/blog/SectionHeader';
 import { Breadcrumb } from '@/app/components/Breadcrumb';
 import { ShareButtons } from '@/app/components/blog/ShareButtons';
+import { ListenPlayer } from '@/app/components/blog/ListenPlayer';
+import { isAudioConfigured, isNarratable, narrationText } from '@/lib/audio';
 import {
     absoluteImage,
     absolutizeHtml,
@@ -131,6 +133,9 @@ export default async function ArticlePage({ params }: Props) {
     const featureImage = absoluteImage(post.feature_image);
     const tag = post.primary_tag;
 
+    // Lecteur « Écouter l'article » : affiché seulement si Piper est installé et le texte narratable
+    const audioEnabled = isAudioConfigured(locale) && isNarratable(narrationText(post));
+
     return (
         <div className="min-h-screen flex flex-col bg-background">
             <Header locale={locale} />
@@ -177,6 +182,10 @@ export default async function ArticlePage({ params }: Props) {
                             {views.toLocaleString(locale === 'en' ? 'en-GB' : 'fr-FR')}
                         </span>
                     </div>
+
+                    {audioEnabled && (
+                        <ListenPlayer src={`/api/audio/${locale}/${rawPost.slug}`} labels={dict.article.listen} />
+                    )}
 
                     {featureImage && (
                         <div className="relative mb-8 rounded-sm overflow-hidden aspect-[16/9]">

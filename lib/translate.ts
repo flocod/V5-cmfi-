@@ -60,11 +60,11 @@ function keyFor(text: string, target: string, format: string): string {
     return createHash('sha256').update(`${target}|${format}|${text}`).digest('hex');
 }
 
-export async function translateText(
+async function translateCore(
     text: string,
-    target: TranslateTarget = 'en',
-    format: TranslateFormat = 'text',
-): Promise<string> {
+    target: TranslateTarget,
+    format: TranslateFormat,
+): Promise<string | null> {
     if (!text || !text.trim() || target === 'fr') return text;
 
     const p = getPool();
@@ -90,10 +90,10 @@ export async function translateText(
             body: JSON.stringify(body),
             signal: AbortSignal.timeout(45000),
         });
-        if (!res.ok) return text;
+        if (!res.ok) return null;
         const data = (await res.json()) as { translatedText?: string };
         const translated = typeof data.translatedText === 'string' ? data.translatedText : '';
-        if (!translated) return text;
+        if (!translated) return null;
 
         if (p) {
             try {
@@ -107,8 +107,25 @@ export async function translateText(
         }
         return translated;
     } catch {
-        return text; // service indisponible → texte d'origine
+        return null; // service indisponible
     }
+}
+
+export async function translateText(
+    text: string,
+    target: TranslateTarget = 'en',
+    format: TranslateFormat = 'text',
+): Promise<string> {
+    return (await translateCore(text, target, format)) ?? text;
+}
+
+/** Variante stricte : renvoie null si la traduction échoue (au lieu du texte source). */
+export async function translateTextStrict(
+    text: string,
+    target: TranslateTarget = 'en',
+    format: TranslateFormat = 'text',
+): Promise<string | null> {
+    return translateCore(text, target, format);
 }
 
 /** Traduit plusieurs textes avec une concurrence limitée (LibreTranslate aime la modération). */
