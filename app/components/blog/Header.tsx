@@ -86,19 +86,17 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                             </span>
                             <span className="max-[450px]:hidden leading-[1em] font-medium">RVC</span>
                         </button>
-                        <Separator className='bg-border h-full max-[380px]:hidden' decorative={true} orientation='vertical' />
+                        <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
 
-                        {/* Sélecteur de langue : bascule vers la même page dans l'autre langue */}
+                        {/* Sélecteur de langue : un seul libellé (la langue vers laquelle basculer) */}
                         <Link
                             href={switchHref}
                             aria-label={dict.header.switchLanguage}
                             title={dict.header.switchLanguage}
-                            className="flex hover:text-accent dark:hover:text-blue-400 items-center space-x-1 cursor-pointer transition-[color,transform] duration-150 ease-snappy active:scale-95 max-[380px]:hidden"
+                            className="flex hover:text-accent dark:hover:text-blue-400 items-center space-x-1 cursor-pointer transition-[color,transform] duration-150 ease-snappy active:scale-95"
                         >
-                            <i className="fa-regular text-lg fa-globe"></i>
-                            <span className={locale === 'fr' ? 'font-bold text-accent dark:text-blue-400' : 'opacity-60'}>FR</span>
-                            <span className="opacity-40">/</span>
-                            <span className={locale === 'en' ? 'font-bold text-accent dark:text-blue-400' : 'opacity-60'}>EN</span>
+                            <i className="fa-regular text-lg fa-globe" aria-hidden="true"></i>
+                            <span className="font-bold">{otherLocale.toUpperCase()}</span>
                         </Link>
                         <Separator className='bg-border  h-full max-[600px]:hidden' decorative={true} orientation='vertical' />
                         <button
