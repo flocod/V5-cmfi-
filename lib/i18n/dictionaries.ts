@@ -124,6 +124,15 @@ const fr = {
         privacy: 'Politique de confidentialité',
         rights: 'CMFI Douala — Tous droits réservés',
     },
+    newsletter: {
+        emailLabel: 'Votre adresse e-mail',
+        emailPlaceholder: 'vous@exemple.com',
+        sending: 'Envoi…',
+        success: 'Presque terminé ! Vérifiez votre boîte mail et cliquez sur le lien pour confirmer votre inscription.',
+        errorInvalid: 'Adresse e-mail invalide.',
+        errorRate: 'Trop de tentatives. Réessayez dans quelques minutes.',
+        errorGeneric: "L'inscription a échoué. Réessayez plus tard.",
+    },
     radio: {
         panelTitle: 'Radios RVC — En direct',
         closePanel: 'Fermer le panneau des radios',
@@ -280,6 +289,15 @@ const en: Dictionary = {
         pwaText: 'App available: add cmfidouala.com to your home screen.',
         privacy: 'Privacy policy',
         rights: 'CMFI Douala — All rights reserved',
+    },
+    newsletter: {
+        emailLabel: 'Your email address',
+        emailPlaceholder: 'you@example.com',
+        sending: 'Sending…',
+        success: 'Almost done! Check your inbox and click the link to confirm your subscription.',
+        errorInvalid: 'Invalid email address.',
+        errorRate: 'Too many attempts. Please try again in a few minutes.',
+        errorGeneric: 'Subscription failed. Please try again later.',
     },
     radio: {
         panelTitle: 'RVC Radio — Live',

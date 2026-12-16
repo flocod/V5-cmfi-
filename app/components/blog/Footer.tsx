@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Facebook, MessageCircle, Smartphone } from 'lucide-react';
 import LogoName from '../LogoName';
 import { FooterQuickLinks, type FooterColumn } from './FooterQuickLinks';
+import { SubscribeForm } from './SubscribeForm';
 import { localePath, type Locale } from '@/lib/i18n/config';
 import { getDictionary } from '@/lib/i18n/dictionaries';
 import { RUBRIQUES, rubriqueLabel } from '@/lib/nav';
@@ -107,6 +108,26 @@ export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
                         columns={columns}
                         labels={{ show: dict.footer.showLinks, hide: dict.footer.hideLinks }}
                     />
+                </section>
+
+                {/* Newsletter (inscription Ghost Members — e-mail de confirmation) */}
+                <section
+                    aria-labelledby="footer-newsletter-title"
+                    className="mt-8 border-t border-gray-200 pt-5 dark:border-neutral-800"
+                >
+                    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <h2 id="footer-newsletter-title" className="font-condensed text-xl font-bold">
+                                {dict.footer.newsletterTitle}
+                            </h2>
+                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{dict.footer.newsletterText}</p>
+                        </div>
+                        <SubscribeForm
+                            locale={locale}
+                            labels={dict.newsletter}
+                            buttonLabel={dict.footer.subscribe}
+                        />
+                    </div>
                 </section>
 
                 {/* Marque + réseaux */}
