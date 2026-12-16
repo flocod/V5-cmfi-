@@ -80,6 +80,7 @@ interface ListResponse {
     posts?: GhostPost[];
     pages?: GhostPost[];
     tags?: GhostTag[];
+    authors?: GhostAuthorFull[];
     settings?: GhostSettings;
     meta?: { pagination?: GhostPagination };
 }
@@ -89,7 +90,7 @@ interface ListResponse {
 type Params = Record<string, string | number | boolean | undefined>;
 
 async function request(
-    resource: 'posts' | 'pages' | 'tags' | 'settings',
+    resource: 'posts' | 'pages' | 'tags' | 'authors' | 'settings',
     params: Params = {},
 ): Promise<ListResponse> {
     if (!isGhostConfigured) throw new Error('GHOST_CONTENT_API_KEY manquante (.env.local)');
@@ -144,16 +145,78 @@ export async function getPostBySlug(slug: string): Promise<GhostPost | null> {
     }
 }
 
+/** Articles liés : d'abord par tags transverses (union des tags publics), puis complétés par les plus récents. */
 export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<GhostPost[]> {
-    const tagSlug = post.primary_tag?.slug;
+    const tagSlugs = (post.tags ?? [])
+        .filter((tg) => tg.visibility === 'public')
+        .map((tg) => tg.slug)
+        .slice(0, 4);
+    const primary = post.primary_tag?.slug;
     try {
-        const { posts } = await getPosts({
-            limit: limit + 1,
-            filter: tagSlug ? `tag:'${tagSlug}'` : undefined,
-        });
-        return posts.filter((p) => p.slug !== post.slug).slice(0, limit);
+        let candidates: GhostPost[] = [];
+        if (tagSlugs.length > 0) {
+            const quoted = tagSlugs.map((s) => `'${s}'`);
+            const filter = quoted.length === 1 ? `tag:${quoted[0]}` : `tag:[${quoted.join(',')}]`;
+            const { posts } = await getPosts({ limit: limit + 4, filter });
+            candidates = posts.filter((p) => p.slug !== post.slug);
+        }
+        if (candidates.length < limit) {
+            const { posts } = await getPosts({ limit: limit + 6 });
+            const seen = new Set([...candidates.map((p) => p.slug), post.slug]);
+            candidates = candidates.concat(posts.filter((p) => !seen.has(p.slug)));
+        }
+        if (primary) {
+            candidates.sort(
+                (a, b) => Number(b.primary_tag?.slug === primary) - Number(a.primary_tag?.slug === primary),
+            );
+        }
+        return candidates.slice(0, limit);
     } catch {
         return [];
+    }
+}
+
+/** Articles adjacents : plus ancien (prev) et plus récent (next) par date de publication (id en départage). */
+export async function getAdjacentPosts(
+    post: GhostPost,
+): Promise<{ prev: GhostPost | null; next: GhostPost | null }> {
+    if (!post.published_at) return { prev: null, next: null };
+    const at = post.published_at;
+    try {
+        const [older, newer] = await Promise.all([
+            getPosts({
+                limit: 1,
+                filter: `published_at:<'${at}',published_at:'${at}'+id:<'${post.id}'`,
+                order: 'published_at desc, id desc',
+            }),
+            getPosts({
+                limit: 1,
+                filter: `published_at:>'${at}',published_at:'${at}'+id:>'${post.id}'`,
+                order: 'published_at asc, id asc',
+            }),
+        ]);
+        return { prev: older.posts[0] ?? null, next: newer.posts[0] ?? null };
+    } catch {
+        return { prev: null, next: null };
+    }
+}
+
+export interface GhostAuthorFull extends GhostAuthor {
+    bio?: string | null;
+    count?: GhostCount;
+}
+
+/** Auteur par slug (avec nombre d'articles). */
+export async function getAuthorBySlug(slug: string): Promise<GhostAuthorFull | null> {
+    try {
+        const data = await request('authors', {
+            filter: `slug:'${slug.replace(/'/g, "\\'")}'`,
+            include: 'count.posts',
+            limit: 1,
+        });
+        return data.authors?.[0] ?? null;
+    } catch {
+        return null;
     }
 }
 

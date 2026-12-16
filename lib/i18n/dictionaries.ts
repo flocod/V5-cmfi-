@@ -46,12 +46,16 @@ const fr = {
     article: {
         notFound: 'Article introuvable',
         related: 'À lire aussi',
+        keyPoints: "L'essentiel",
+        prev: 'Article précédent',
+        next: 'Article suivant',
         share: 'Partager cet article',
         shareOn: 'Partager sur {network}',
         copyLink: 'Copier le lien',
         copied: 'Lien copié !',
         shareNative: 'Partager…',
     },
+    author: { posts: '{n} articles', postOne: '1 article', empty: 'Aucun article pour cet auteur.' },
     rubrique: {
         label: 'Rubrique',
         notFound: 'Rubrique introuvable',
@@ -178,12 +182,16 @@ const en: Dictionary = {
     article: {
         notFound: 'Article not found',
         related: 'Read next',
+        keyPoints: 'Key points',
+        prev: 'Previous article',
+        next: 'Next article',
         share: 'Share this article',
         shareOn: 'Share on {network}',
         copyLink: 'Copy link',
         copied: 'Link copied!',
         shareNative: 'Share…',
     },
+    author: { posts: '{n} articles', postOne: '1 article', empty: 'No articles by this author yet.' },
     rubrique: {
         label: 'Section',
         notFound: 'Section not found',

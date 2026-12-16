@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Eye } from 'lucide-react';
+import { Eye, ListChecks } from 'lucide-react';
 import { incrementAndGetViews } from '@/lib/views';
 import { Header } from '@/app/components/blog/Header';
 import { Footer } from '@/app/components/blog/Footer';
@@ -15,8 +15,10 @@ import {
     absolutizeHtml,
     ogImageUrl,
     formatDate,
+    getAdjacentPosts,
     getPostBySlug,
     getRelatedPosts,
+    type GhostPost,
     postToNewsItem,
     stripHtml,
 } from '@/lib/ghost';
@@ -30,6 +32,22 @@ interface Props {
 
 function resolveLocale(raw: string): Locale {
     return isLocale(raw) ? raw : 'fr';
+}
+
+/** Sépare une liste <ul> placée en tête du contenu (« L'essentiel ») du reste du HTML. */
+function splitLeadingList(html: string): { list: string; rest: string } | null {
+    const lead = html.trimStart();
+    if (!/^<ul[\s>]/i.test(lead)) return null;
+    const tags = /<\/?ul\b[^>]*>/gi;
+    let depth = 0;
+    let match: RegExpExecArray | null;
+    while ((match = tags.exec(lead))) {
+        depth += match[0].startsWith('</') ? -1 : 1;
+        if (depth === 0) {
+            return { list: lead.slice(0, tags.lastIndex), rest: lead.slice(tags.lastIndex).trimStart() };
+        }
+    }
+    return null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -78,7 +96,23 @@ export default async function ArticlePage({ params }: Props) {
     // Compteur de vues (incrémenté à chaque consultation, initialisé avec l'historique du site)
     const views = await incrementAndGetViews(rawPost.slug);
 
-    const [related] = await localizeListsMeta([await getRelatedPosts(rawPost, 3)], locale);
+    // Articles liés + précédent/suivant, traduits si locale EN (un seul lot de traduction)
+    const [relatedRaw, adjacentRaw] = await Promise.all([getRelatedPosts(rawPost, 3), getAdjacentPosts(rawPost)]);
+    const adjacentList = [adjacentRaw.prev, adjacentRaw.next].filter((p): p is GhostPost => Boolean(p));
+    const [related, adjacentL] = await localizeListsMeta([relatedRaw, adjacentList], locale);
+    const adjacentById = new Map(adjacentL.map((p) => [p.id, p]));
+    const prev = adjacentRaw.prev ? adjacentById.get(adjacentRaw.prev.id) ?? adjacentRaw.prev : null;
+    const next = adjacentRaw.next ? adjacentById.get(adjacentRaw.next.id) ?? adjacentRaw.next : null;
+
+    // Chapô, « L'essentiel » (liste à puces placée en tête d'article) et temps de lecture estimé
+    const lead = (post.custom_excerpt || post.excerpt || '').trim();
+    const rawHtml = post.html || '';
+    const split = splitLeadingList(rawHtml);
+    const essentialHtml = split?.list ?? '';
+    const bodyHtml = split ? split.rest : rawHtml;
+    const words = stripHtml(rawHtml).split(/\s+/).filter(Boolean).length;
+    const readMinutes = Math.max(1, Math.round(words / 200));
+
     const featureImage = absoluteImage(post.feature_image);
     const tag = post.primary_tag;
 
@@ -99,10 +133,26 @@ export default async function ArticlePage({ params }: Props) {
                         {post.title}
                     </h1>
 
+                    {lead && (
+                        <p className="mb-4 text-lg font-medium leading-snug text-gray-700 dark:text-gray-200 md:text-xl">
+                            {lead}
+                        </p>
+                    )}
+
                     <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400 font-medium mb-6 border-b border-gray-100 dark:border-neutral-800 pb-4">
                         <span className="italic">{formatDate(post.published_at, locale)}</span>
-                        {post.primary_author && <span>{dict.common.by} {post.primary_author.name}</span>}
-                        {post.reading_time ? <span>{t(dict.common.readingTime, { n: post.reading_time })}</span> : null}
+                        {post.primary_author && (
+                            <span>
+                                {dict.common.by}{' '}
+                                <Link
+                                    href={`/${locale}/auteur/${post.primary_author.slug}`}
+                                    className="underline-offset-2 transition-colors duration-150 hover:text-brand-blue hover:underline dark:hover:text-blue-400"
+                                >
+                                    {post.primary_author.name}
+                                </Link>
+                            </span>
+                        )}
+                        <span>{t(dict.common.readingTime, { n: readMinutes })}</span>
                         <span
                             className="inline-flex items-center gap-1"
                             aria-label={dict.common.views}
@@ -120,9 +170,22 @@ export default async function ArticlePage({ params }: Props) {
                         </div>
                     )}
 
+                    {essentialHtml && (
+                        <aside className="mb-8 rounded-sm border-l-4 border-brand-blue bg-blue-50/70 p-5 dark:border-blue-400 dark:bg-neutral-900">
+                            <h2 className="mb-2 flex items-center gap-2 font-condensed text-lg font-bold text-gray-900 dark:text-gray-100">
+                                <ListChecks size={18} className="text-brand-blue dark:text-blue-400" aria-hidden="true" />
+                                {dict.article.keyPoints}
+                            </h2>
+                            <div
+                                className="ghost-content"
+                                dangerouslySetInnerHTML={{ __html: absolutizeHtml(essentialHtml) }}
+                            />
+                        </aside>
+                    )}
+
                     <div
                         className="ghost-content"
-                        dangerouslySetInnerHTML={{ __html: absolutizeHtml(post.html) }}
+                        dangerouslySetInnerHTML={{ __html: absolutizeHtml(bodyHtml) }}
                     />
 
                     <ShareButtons
@@ -145,6 +208,41 @@ export default async function ArticlePage({ params }: Props) {
                                 </Link>
                             ))}
                         </div>
+                    )}
+                    {(prev || next) && (
+                        <nav
+                            aria-label={`${dict.article.prev} / ${dict.article.next}`}
+                            className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2"
+                        >
+                            {prev ? (
+                                <Link
+                                    href={`/${locale}/article/${prev.slug}`}
+                                    className="group rounded-sm border border-gray-200 p-4 transition-colors duration-150 hover:border-brand-blue dark:border-neutral-800 dark:hover:border-blue-400"
+                                >
+                                    <span className="block text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                                        <span aria-hidden="true">←</span> {dict.article.prev}
+                                    </span>
+                                    <span className="mt-1 block font-condensed text-base font-bold leading-snug text-gray-900 transition-colors duration-150 group-hover:text-brand-blue line-clamp-2 dark:text-gray-100 dark:group-hover:text-blue-400">
+                                        {prev.title}
+                                    </span>
+                                </Link>
+                            ) : (
+                                <span className="hidden sm:block" />
+                            )}
+                            {next && (
+                                <Link
+                                    href={`/${locale}/article/${next.slug}`}
+                                    className="group rounded-sm border border-gray-200 p-4 text-right transition-colors duration-150 hover:border-brand-blue dark:border-neutral-800 dark:hover:border-blue-400"
+                                >
+                                    <span className="block text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                                        {dict.article.next} <span aria-hidden="true">→</span>
+                                    </span>
+                                    <span className="mt-1 block font-condensed text-base font-bold leading-snug text-gray-900 transition-colors duration-150 group-hover:text-brand-blue line-clamp-2 dark:text-gray-100 dark:group-hover:text-blue-400">
+                                        {next.title}
+                                    </span>
+                                </Link>
+                            )}
+                        </nav>
                     )}
                 </article>
 
