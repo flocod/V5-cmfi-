@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Backend Medusa (projet séparé)
+    "boutique/**",
   ]),
 ]);
 

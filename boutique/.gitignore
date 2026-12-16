@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+!.env.template
+.DS_Store
+/node_modules
+/static
+/uploads
+coverage
+build
+.cache
+.medusa
+tsconfig.tsbuildinfo

@@ -48,6 +48,7 @@ type MenuItem = {
 export const MENU_ITEMS: MenuItem[] = [
     { label: "À LA UNE", isHeader: true },
     { label: "Blog & Articles", href: "/rubrique/actualite" },
+    { label: "Boutique", href: "/boutique" },
     { label: "DÉPARTEMENTS & INSTITUTIONS", isHeader: true },
     // Entrées masquées pour l'instant : elles ne mènent encore vers aucune page.
     // { label: "Formation (Training)" },       // Training Institutions (WUPF, SKSG...)

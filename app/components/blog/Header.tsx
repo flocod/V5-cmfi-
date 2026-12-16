@@ -7,6 +7,7 @@ import { Sun, Moon, Monitor, Search } from 'lucide-react';
 import { Separator } from "@/components/ui/separator"
 import LogoName from '../LogoName';
 import { NavigationOverlay } from '../Menumobile';
+import { CartButton } from '@/app/components/boutique/CartButton';
 import { useThemeStore } from '@/app/store/useThemeStore';
 import { useRadio } from '@/app/components/radio/RadioProvider';
 import { localePath, switchLocalePath, t, type Locale } from '@/lib/i18n/config';
@@ -52,6 +53,9 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                                 {rubriqueLabel(r, locale)}
                             </Link>
                         ))}
+                        <Link href={`/${locale}/boutique`} className={`font-bold ${navCls(isActive(`/${locale}/boutique`))}`}>
+                            {dict.boutique.title}
+                        </Link>
                     </nav>
 
                 </div>
@@ -69,6 +73,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                         >
                             <Search size={18} aria-hidden="true" />
                         </Link>
+                        <CartButton locale={locale} />
                         <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
                         <button
                             type="button"
@@ -138,6 +143,9 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
                             {rubriqueLabel(r, locale)}
                         </Link>
                     ))}
+                    <Link href={`/${locale}/boutique`} className={`font-bold ${navCls(isActive(`/${locale}/boutique`))}`}>
+                        {dict.boutique.title}
+                    </Link>
                 </div>
             </div>
             )}

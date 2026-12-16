@@ -30,6 +30,7 @@ export const Footer: React.FC<{ locale: Locale }> = ({ locale }) => {
     const partnerLabel = (p: { label: string; labelEn?: string }) => (locale === 'en' && p.labelEn ? p.labelEn : p.label);
 
     const services: { label: string; href: string; external?: boolean }[] = [
+        { label: dict.boutique.title, href: `/${locale}/boutique` },
         { label: dict.endirect.title, href: `/${locale}/en-direct` },
         { label: rubriqueLabel(RUBRIQUES[1], locale), href: `/${locale}/rubrique/${RUBRIQUES[1].slug}` },
         { label: rubriqueLabel(RUBRIQUES[7], locale), href: `/${locale}/rubrique/${RUBRIQUES[7].slug}` },
