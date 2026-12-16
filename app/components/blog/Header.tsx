@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Sun, Moon, Monitor, Search } from 'lucide-react';
@@ -25,9 +25,27 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
     const isActive = (path: string) =>
         path === `/${locale}` ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
     const navCls = (active: boolean) =>
-        `whitespace-nowrap transition-colors duration-150 ${active ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`;
+        `shrink-0 whitespace-nowrap transition-colors duration-150 ${active ? 'text-brand-blue dark:text-blue-400' : 'hover:text-brand-blue dark:hover:text-blue-400'}`;
     const themeLabel = dict.header.theme.modes[theme];
     const themeAria = t(dict.header.theme.label, { mode: themeLabel });
+
+    // Nav desktop : la molette verticale fait défiler les liens horizontalement.
+    // React onWheel est passif (preventDefault impossible) → listener natif non-passif.
+    const desktopNavRef = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const el = desktopNavRef.current;
+        if (!el) return;
+        const onWheel = (e: WheelEvent) => {
+            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+            const max = el.scrollWidth - el.clientWidth;
+            if (max <= 0) return;
+            if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max)) return;
+            e.preventDefault();
+            el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + e.deltaY));
+        };
+        el.addEventListener('wheel', onWheel, { passive: false });
+        return () => el.removeEventListener('wheel', onWheel);
+    }, []);
 
     return (
         <header className="w-full select-none font-graphik bg-background border-b border-border sticky top-0 z-50">
@@ -35,14 +53,14 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
 
             {/* Main Navigation */}
             <div className=" mx-auto  pl-10 max-[1024px]:px-4 h-13 flex items-center justify-between">
-                <div className='flex justify-between gap-15'>
+                <div className='flex min-w-0 flex-1 items-center gap-15 max-[1400px]:gap-8'>
 
                     {/* Logo (cliquable : retour à l'accueil) */}
-                    <Link href={localePath(locale, '/')} aria-label={dict.header.backHome} className="inline-flex items-center">
-                        <LogoName className='w-[10em] dark:brightness-0 dark:invert' />
+                    <Link href={localePath(locale, '/')} aria-label={dict.header.backHome} className="inline-flex min-w-0 items-center">
+                        <LogoName className='w-[10em] max-w-full dark:brightness-0 dark:invert' />
                     </Link>
-                    {/* Desktop Menu : rubriques */}
-                    <nav className="max-[1279px]:hidden font-medium flex items-center uppercase space-x-4 text-[13px] tracking-wide text-gray-700 dark:text-gray-300">
+                    {/* Desktop Menu : rubriques (défile horizontalement si la place manque) */}
+                    <nav ref={desktopNavRef} className="max-[1279px]:hidden hide-scrollbar font-medium flex min-w-0 flex-1 items-center gap-4 overflow-x-auto whitespace-nowrap uppercase text-[13px] tracking-wide text-gray-700 dark:text-gray-300">
                         <Link href={localePath(locale, '/')} className={navCls(isActive(`/${locale}`))}>{dict.header.frontPage}</Link>
                         <Link href={localePath(locale, '/en-direct')} className={`inline-flex items-center gap-1.5 ${navCls(isActive(`/${locale}/en-direct`))}`}>
                             <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
@@ -60,10 +78,10 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
 
                 </div>
 
-                <div className='flex justify-between h-full '>
+                <div className='flex h-full shrink-0'>
 
                     {/* Top Utility Bar (Desktop) */}
-                    <div className="flex justify-between items-center text-md pr-6 max-[1150px]:pl-4  text-gray-600 dark:text-gray-300 gap-6 max-[600px]:gap-4 max-[600px]:pr-0 max-[450px]:gap-3">
+                    <div className="flex justify-between items-center text-md pr-6 max-[1150px]:pl-4  text-gray-600 dark:text-gray-300 gap-2 min-[451px]:gap-4 min-[601px]:gap-6 max-[600px]:pr-0">
                         <Separator className='bg-border h-full' decorative={true} orientation='vertical' />
                         <Link
                             href={localePath(locale, '/recherche')}
@@ -134,7 +152,7 @@ export const Header: React.FC<{ locale: Locale }> = ({ locale }) => {
             {!isMobileMenuOpen && (
             <div className="hidden max-[1279px]:block border-t border-border">
                 <div className="hide-scrollbar flex h-10 items-center gap-5 overflow-x-auto whitespace-nowrap px-4 text-[12px] font-medium uppercase tracking-wide text-gray-700 dark:text-gray-300">
-                    <Link href={localePath(locale, '/en-direct')} className="inline-flex items-center gap-1.5 font-bold text-brand-red dark:text-red-400">
+                    <Link href={localePath(locale, '/en-direct')} className="inline-flex shrink-0 items-center gap-1.5 font-bold text-brand-red dark:text-red-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-brand-red animate-pulse" aria-hidden="true" />
                         {dict.header.live}
                     </Link>
