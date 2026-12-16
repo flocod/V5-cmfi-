@@ -145,21 +145,31 @@ export async function getPostBySlug(slug: string): Promise<GhostPost | null> {
     }
 }
 
-/** Articles liés : d'abord par tags transverses (union des tags publics), puis complétés par les plus récents. */
-export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<GhostPost[]> {
-    const tagSlugs = (post.tags ?? [])
+function publicTagSlugs(post: GhostPost): string[] {
+    return (post.tags ?? [])
         .filter((tg) => tg.visibility === 'public')
         .map((tg) => tg.slug)
         .slice(0, 4);
+}
+
+function topicFilter(tagSlugs: string[]): string {
+    const quoted = tagSlugs.map((s) => `'${s}'`);
+    return quoted.length === 1 ? `tag:${quoted[0]}` : `tag:[${quoted.join(',')}]`;
+}
+
+/** Articles partageant au moins un tag public avec le post (hors lui-même). */
+async function fetchTopicCandidates(post: GhostPost, limit: number): Promise<GhostPost[]> {
+    const tagSlugs = publicTagSlugs(post);
+    if (tagSlugs.length === 0) return [];
+    const { posts } = await getPosts({ limit: limit + 1, filter: topicFilter(tagSlugs) });
+    return posts.filter((p) => p.slug !== post.slug).slice(0, limit);
+}
+
+/** Articles liés : d'abord par tags transverses (union des tags publics), puis complétés par les plus récents. */
+export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<GhostPost[]> {
     const primary = post.primary_tag?.slug;
     try {
-        let candidates: GhostPost[] = [];
-        if (tagSlugs.length > 0) {
-            const quoted = tagSlugs.map((s) => `'${s}'`);
-            const filter = quoted.length === 1 ? `tag:${quoted[0]}` : `tag:[${quoted.join(',')}]`;
-            const { posts } = await getPosts({ limit: limit + 4, filter });
-            candidates = posts.filter((p) => p.slug !== post.slug);
-        }
+        let candidates = await fetchTopicCandidates(post, limit + 4);
         if (candidates.length < limit) {
             const { posts } = await getPosts({ limit: limit + 6 });
             const seen = new Set([...candidates.map((p) => p.slug), post.slug]);
@@ -171,6 +181,15 @@ export async function getRelatedPosts(post: GhostPost, limit = 3): Promise<Ghost
             );
         }
         return candidates.slice(0, limit);
+    } catch {
+        return [];
+    }
+}
+
+/** Articles du même sujet : même union de tags publics, sans repli sur les récents ni tri. */
+export async function getSameTopicPosts(post: GhostPost, limit = 4): Promise<GhostPost[]> {
+    try {
+        return await fetchTopicCandidates(post, limit);
     } catch {
         return [];
     }

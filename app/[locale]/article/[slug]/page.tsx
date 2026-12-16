@@ -15,9 +15,11 @@ import {
     absolutizeHtml,
     ogImageUrl,
     formatDate,
+    formatRelative,
     getAdjacentPosts,
     getPostBySlug,
     getRelatedPosts,
+    getSameTopicPosts,
     type GhostPost,
     postToNewsItem,
     stripHtml,
@@ -96,10 +98,23 @@ export default async function ArticlePage({ params }: Props) {
     // Compteur de vues (incrémenté à chaque consultation, initialisé avec l'historique du site)
     const views = await incrementAndGetViews(rawPost.slug);
 
-    // Articles liés + précédent/suivant, traduits si locale EN (un seul lot de traduction)
-    const [relatedRaw, adjacentRaw] = await Promise.all([getRelatedPosts(rawPost, 3), getAdjacentPosts(rawPost)]);
+    // Articles liés, « Sur le même sujet » et précédent/suivant — traduits si locale EN (un seul lot)
+    const [relatedRaw, sameTopicRaw, adjacentRaw] = await Promise.all([
+        getRelatedPosts(rawPost, 3),
+        getSameTopicPosts(rawPost, 12),
+        getAdjacentPosts(rawPost),
+    ]);
     const adjacentList = [adjacentRaw.prev, adjacentRaw.next].filter((p): p is GhostPost => Boolean(p));
-    const [related, adjacentL] = await localizeListsMeta([relatedRaw, adjacentList], locale);
+    const shown = new Set<string>([
+        rawPost.id,
+        ...relatedRaw.map((p) => p.id),
+        ...adjacentList.map((p) => p.id),
+    ]);
+    const sameTopicBase = sameTopicRaw.filter((p) => !shown.has(p.id)).slice(0, 4);
+    const [related, sameTopic, adjacentL] = await localizeListsMeta(
+        [relatedRaw, sameTopicBase, adjacentList],
+        locale,
+    );
     const adjacentById = new Map(adjacentL.map((p) => [p.id, p]));
     const prev = adjacentRaw.prev ? adjacentById.get(adjacentRaw.prev.id) ?? adjacentRaw.prev : null;
     const next = adjacentRaw.next ? adjacentById.get(adjacentRaw.next.id) ?? adjacentRaw.next : null;
@@ -208,6 +223,33 @@ export default async function ArticlePage({ params }: Props) {
                                 </Link>
                             ))}
                         </div>
+                    )}
+                    {sameTopic.length > 0 && (
+                        <nav
+                            aria-labelledby="same-topic-heading"
+                            className="mt-10 rounded-sm border border-gray-200 p-5 dark:border-neutral-800"
+                        >
+                            <h2
+                                id="same-topic-heading"
+                                className="mb-3 font-condensed text-lg font-bold text-gray-900 dark:text-gray-100"
+                            >
+                                {dict.article.sameTopic}
+                            </h2>
+                            <ul className="divide-y divide-gray-100 dark:divide-neutral-800">
+                                {sameTopic.map((p) => (
+                                    <li key={p.id} className="py-3 first:pt-0 last:pb-0">
+                                        <Link href={`/${locale}/article/${p.slug}`} className="group block">
+                                            <span className="block font-condensed text-base font-bold leading-snug text-gray-900 transition-colors duration-150 group-hover:text-brand-blue line-clamp-2 dark:text-gray-100 dark:group-hover:text-blue-400">
+                                                {p.title}
+                                            </span>
+                                            <span className="mt-1 block text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                                                {formatRelative(p.published_at, locale)}
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
                     )}
                     {(prev || next) && (
                         <nav
